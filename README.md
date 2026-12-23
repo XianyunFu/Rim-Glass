@@ -60,14 +60,6 @@ Backdrops aren't built in. Type a keyword and Unsplash fetches the scenery — o
 
 ![Any backdrop you can name](assets/backdrops.jpg)
 
-![Dark mode, mountain dusk backdrop](assets/hero-dark-mountain.jpg)
-
-![Nebula backdrop](assets/hero-nebula-clean.jpg)
-
-![Ocean backdrop](assets/hero-ocean-clean.jpg)
-
-![Meadow backdrop](assets/hero-meadow.jpg)
-
 The plugin does not change window transparency and installs no native modules. To see your desktop through the window, enable macOS's built-in translucent window in Appearance settings. That layer is macOS frosted glass; this plugin adds refraction along panel edges.
 
 ---
@@ -94,6 +86,10 @@ The plugin does not depend on any particular theme. Before submitting to the com
 ---
 
 ## 🎛️ Settings
+
+![Glass settings](assets/settings-glass.jpg)
+
+![Backdrop settings](assets/settings-backdrop.jpg)
 
 - 🌐 Language: English or 中文
 - 🌗 Appearance: dark, light, or follow the system. Light mode uses clearer glass so the backdrop shows through, with a wider rim refraction and a brighter edge highlight. Light transparency is a slider, and the default is the clear value
