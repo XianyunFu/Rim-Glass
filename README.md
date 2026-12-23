@@ -54,6 +54,8 @@ Most glass themes blur what's behind a panel. Rim Glass **bends** it.
 
 One backdrop, two moods — switch anytime. The glass adapts: clearer in light mode, deeper in dark.
 
+![Light and dark, same window](assets/light-dark.jpg)
+
 ### 🖼️ Change the backdrop, change the mood
 
 Each shot below came from typing a different keyword and letting Unsplash pick a photo — backdrops aren't built in. Type a word, get a picture.
