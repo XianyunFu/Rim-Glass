@@ -14,7 +14,7 @@ Mac 桌面端玻璃主题插件 —— 窗口背后铺上背景，
 
 **简体中文** · [English](README.md)
 
-![Rim Glass 预览](assets/hero-dark.jpg)
+![Rim Glass 预览](assets/hero-dark-blue.jpg)
 
 </div>
 
@@ -52,18 +52,6 @@ Mac 桌面端玻璃主题插件 —— 窗口背后铺上背景，
 ### 🖼️ 换个背景，换个心情
 
 下面几张都是输入不同关键词、从 Unsplash 随机取图截的 —— 背景不是内置固定的，你输入什么词，就来什么图。
-
-![海洋背景](assets/hero-ocean.jpg)
-
-![暖光背景](assets/hero-warm.jpg)
-
-![落日背景](assets/hero-sunset.jpg)
-
-![星云背景](assets/hero-nebula.jpg)
-
-![浅色模式，海边背景](assets/hero-light-sea.jpg)
-
-![浅色模式，花丛背景](assets/hero-light-flower.jpg)
 
 ![浅色模式，樱花背景](assets/hero-light-sakura.jpg)
 

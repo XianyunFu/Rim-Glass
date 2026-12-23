@@ -15,7 +15,7 @@ with real refraction along their edges.
 
 [简体中文](README.zh-CN.md) · **English**
 
-![Rim Glass preview](assets/hero-dark.jpg)
+![Rim Glass preview](assets/hero-dark-blue.jpg)
 
 </div>
 
@@ -53,18 +53,6 @@ Most glass themes blur what's behind a panel. Rim Glass **bends** it.
 ### 🖼️ Change the backdrop, change the mood
 
 Each shot below came from typing a different keyword and letting Unsplash pick a photo — backdrops aren't built in. Type a word, get a picture.
-
-![Ocean backdrop](assets/hero-ocean.jpg)
-
-![Warm backdrop](assets/hero-warm.jpg)
-
-![Sunset backdrop](assets/hero-sunset.jpg)
-
-![Nebula backdrop](assets/hero-nebula.jpg)
-
-![Light mode, sea backdrop](assets/hero-light-sea.jpg)
-
-![Light mode, flower backdrop](assets/hero-light-flower.jpg)
 
 ![Light mode, sakura backdrop](assets/hero-light-sakura.jpg)
 
