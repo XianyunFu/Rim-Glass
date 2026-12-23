@@ -27,7 +27,7 @@ with real refraction along their edges.
 
 | Surface | Effect |
 | --- | --- |
-| 🖼️ Window backdrop | A colourful default backdrop, or your own image |
+| 🖼️ Window backdrop | Type a keyword to fetch from Unsplash, or use your own image |
 | 🗂️ Sidebars, ribbon, status bar, title bar | Glass panels with edge refraction |
 | 📝 Note area | Translucent glass; the backdrop shows through |
 | ⌘ Command palette, quick switcher, menus, modals, tooltips | Edge refraction, subtle chromatic dispersion, edge highlights |
@@ -37,6 +37,8 @@ with real refraction along their edges.
 *The command palette's edge bends the text behind it — with a faint rainbow fringe.*
 
 ### 🖼️ Change the backdrop, change the mood
+
+Each shot below came from typing a different keyword and letting Unsplash pick a photo — backdrops aren't built in. Type a word, get a picture.
 
 | Ocean | Warm light |
 | --- | --- |
