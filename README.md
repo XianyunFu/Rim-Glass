@@ -2,59 +2,60 @@
 
 # 🪟 Rim Glass
 
-**把 Obsidian 变成一块玻璃。**
+**Turn Obsidian into a pane of glass.**
 
-Mac 桌面端玻璃主题插件 —— 窗口背后铺上背景，
-侧栏、笔记区、命令面板和菜单变成透出背景的玻璃，边缘带真实折射。
+A glass theme plugin for Obsidian on macOS — a backdrop fills the window,
+and sidebars, notes, the command palette and menus become glass panels
+with real refraction along their edges.
 
 ![version](https://img.shields.io/badge/version-0.1.3-blue)
 ![platform](https://img.shields.io/badge/platform-macOS-lightgrey)
 ![obsidian](https://img.shields.io/badge/Obsidian-%E2%89%A51.13.0-purple)
 ![license](https://img.shields.io/badge/license-MIT-green)
 
-**简体中文** · [English](README.en.md)
+[简体中文](README.zh-CN.md) · **English**
 
-![Rim Glass 预览](assets/hero-dark.jpg)
+![Rim Glass preview](assets/hero-dark.jpg)
 
 </div>
 
-> 💡 笔记文字本身不加折射。滚动和输入时，字保持清楚 —— 玻璃是给眼睛的，不是给文字添乱的。
+> 💡 Note text itself is never refracted. While scrolling and typing, words stay crisp — the glass is for your eyes, not a distraction for your text.
 
 ---
 
-## ✨ 玻璃放在哪里
+## ✨ Where the glass goes
 
-| 位置 | 效果 |
+| Surface | Effect |
 | --- | --- |
-| 🖼️ 整窗背景 | 输入关键词从 Unsplash 取图，也可以换成自己的图片 |
-| 🗂️ 左右侧栏、功能栏、状态栏、标题栏 | 玻璃面板，边缘折射 |
-| 📝 笔记区 | 半透明玻璃，背后的背景能透出来 |
-| ⌘ 命令面板、快速切换、菜单、弹窗、提示 | 边缘折射、轻微色散、边缘高光 |
+| 🖼️ Window backdrop | Type a keyword to fetch from Unsplash, or use your own image |
+| 🗂️ Sidebars, ribbon, status bar, title bar | Glass panels with edge refraction |
+| 📝 Note area | Translucent glass; the backdrop shows through |
+| ⌘ Command palette, quick switcher, menus, modals, tooltips | Edge refraction, subtle chromatic dispersion, edge highlights |
 
-### 🖼️ 换个背景，换个心情
+![Command palette refraction close-up](assets/command-palette.jpg)
 
-下面几张都是输入不同关键词、从 Unsplash 随机取图截的 —— 背景不是内置固定的，你输入什么词，就来什么图。
+*The command palette's edge bends the text behind it — with a faint rainbow fringe.*
 
-| 海洋 | 暖光 |
+### 🖼️ Change the backdrop, change the mood
+
+Each shot below came from typing a different keyword and letting Unsplash pick a photo — backdrops aren't built in. Type a word, get a picture.
+
+| Ocean | Warm light |
 | --- | --- |
-| ![海洋背景](assets/hero-ocean.jpg) | ![暖光背景](assets/hero-warm.jpg) |
-| 落日 | 星云 |
-| ![落日背景](assets/hero-sunset.jpg) | ![星云背景](assets/hero-nebula.jpg) |
+| ![Ocean backdrop](assets/hero-ocean.jpg) | ![Warm backdrop](assets/hero-warm.jpg) |
+| Sunset | Nebula |
+| ![Sunset backdrop](assets/hero-sunset.jpg) | ![Nebula backdrop](assets/hero-nebula.jpg) |
 
-![命令面板折射特写](assets/command-palette.jpg)
-
-*命令面板边缘：背后的文字被掰弯了，还拉出了一道彩虹边。*
-
-插件不改窗口是否透明，也不安装原生模块。如果要透出桌面，请在外观设置里打开系统自带的半透明窗口。那一层是 macOS 磨砂，折射由本插件加在面板边缘。
+The plugin does not change window transparency and installs no native modules. To see your desktop through the window, enable macOS's built-in translucent window in Appearance settings. That layer is macOS frosted glass; this plugin adds refraction along panel edges.
 
 ---
 
-## 🚀 安装
+## 🚀 Installation
 
-需要 **macOS**，以及桌面端 **1.13.0** 或更新版本。
+Requires **macOS** and Obsidian desktop **1.13.0** or newer.
 
-1. 准备 `manifest.json`、`main.js` 和 `styles.css`。可以从源码构建，或使用对应版本的发行附件。
-2. 把这三个文件放进库的插件目录：
+1. Prepare `manifest.json`, `main.js` and `styles.css` — build from source, or use the release assets for your version.
+2. Put the three files in your vault's plugin folder:
 
 ```text
 <vault>/.obsidian/plugins/rim-glass/
@@ -63,52 +64,52 @@ Mac 桌面端玻璃主题插件 —— 窗口背后铺上背景，
   styles.css
 ```
 
-3. 打开 **设置 → 第三方插件**，启用 Rim Glass。
-4. 重新加载。整窗应变成玻璃面板，背后能看到背景；命令面板边缘应能看到背后内容被掰弯。🔍
+3. Open **Settings → Community plugins** and enable Rim Glass.
+4. Reload. The whole window should become glass panels over the backdrop; the command palette's edge should visibly bend what's behind it. 🔍
 
-本插件目前不依赖特定主题。上架社区目录之前，需要先有公开的 GitHub 仓库，以及标签与 `manifest.json` 版本号一致的发行版。
-
----
-
-## 🎛️ 设置
-
-- 🌗 常规 / 清透两种模式
-- 🔭 折射强度、边缘宽度、模糊、色散、染色
-- 🪟 是否处理悬浮层
-- 🎨 是否给侧栏轻染色
-- ♿ 是否跟随系统的「降低透明度」
-- 🖼️ 背景图片：本地上传、图片地址，或 Unsplash 关键词。关键词输入后按回车取图，点「换一张」或旋转按钮会换成同一关键词下的另一张图
-- ⌘ 命令面板里可以运行「换一张背景」
-- 🌫️ 背景透明度、背景压暗、笔记底色
-- ↩️ 恢复默认。已保存的 Unsplash Access Key 会保留
-
-系统打开降低透明度时，表面回到实色。
+The plugin does not depend on any particular theme. Before submitting to the community directory, it needs a public GitHub repository and a release whose tag matches the version in `manifest.json`.
 
 ---
 
-## 🔒 网络和隐私
+## 🎛️ Settings
 
-插件**不收集使用数据**，也没有账号系统。
+- 🌗 Regular / Crystal modes
+- 🔭 Refraction strength, edge width, blur, dispersion, tint
+- 🪟 Whether to process floating layers
+- 🎨 Optional light tint for sidebars
+- ♿ Follow the system's "Reduce transparency" setting
+- 🖼️ Backdrop image: local upload, image URL, or Unsplash keyword. Press Enter after typing a keyword to fetch; "Next backdrop" or the rotate button swaps in another photo for the same keyword
+- ⌘ Run "Next backdrop" from the command palette
+- 🌫️ Backdrop opacity, backdrop dimming, note background
+- ↩️ Reset to defaults. A saved Unsplash Access Key is kept
 
-只有在你选择背景图时才会联网：
-
-- 🔑 填写了 Unsplash Access Key 并按关键词取图时，插件访问 `api.unsplash.com`，用来搜索图片并登记这次展示。Access Key 只存在本机的插件设置里，不会发到其他服务器。
-- 🚫 没有 Access Key 时，关键词改用内置示例图，不向 Unsplash 搜索。
-- 🌐 示例图、你粘贴的图片地址，以及 Unsplash 返回的图片，会从对应的图片网站加载。
-
-本地上传的图片保存在当前库的插件目录里。
-
----
-
-## 🧭 做不到的事
-
-- 🍎 不能把苹果系统的原生 Liquid Glass 控件嵌进窗口。
-- 🖥️ 第一版只在 macOS 上启用。
-- 📱 不处理手机版。
+When the system enables Reduce Transparency, surfaces return to solid colours.
 
 ---
 
-## 🛠️ 本地开发
+## 🔒 Network and privacy
+
+The plugin **collects no usage data** and has no account system.
+
+It only goes online when you choose a backdrop image:
+
+- 🔑 With an Unsplash Access Key, keyword search talks to `api.unsplash.com` to find photos and register the view. The Access Key lives only in your local plugin settings and is never sent anywhere else.
+- 🚫 Without an Access Key, keywords fall back to built-in sample images; nothing is searched on Unsplash.
+- 🌐 Sample images, image URLs you paste, and photos returned by Unsplash load from their respective image hosts.
+
+Locally uploaded images are stored in the plugin folder inside your vault.
+
+---
+
+## 🧭 What it can't do
+
+- 🍎 It cannot embed Apple's native Liquid Glass controls into the window.
+- 🖥️ The first version enables itself on macOS only.
+- 📱 No mobile support.
+
+---
+
+## 🛠️ Local development
 
 ```bash
 npm install
@@ -116,21 +117,21 @@ npm run build
 npm run preview
 ```
 
-`npm run preview` 会打开同一套透镜的对照页。关掉折射后，只剩模糊，用来确认弯折来自折射而不是毛玻璃。
+`npm run preview` opens a comparison page using the same lens. Turn refraction off and only blur remains — proof the bending comes from refraction, not frosted glass.
 
-开发插件时：
+While developing the plugin:
 
 ```bash
 npm run dev
 ```
 
-把构建结果放到测试库的插件目录，不要在主力库里直接改正在使用的文件。
+Put build output in a test vault's plugin folder; don't edit the files your main vault is actively using.
 
 ---
 
 <div align="center">
 
-## 📄 许可
+## 📄 License
 
 MIT
 
