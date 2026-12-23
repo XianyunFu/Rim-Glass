@@ -57,6 +57,8 @@ Mac 桌面端玻璃主题插件 —— 窗口背后铺上背景，
 
 背景不是内置的。输入一个关键词，Unsplash 就把风景取来——今天海洋，今晚星云——也可以用你自己图库里的照片。下面每张图，都是打一个词换来的。
 
+> 🔑 关键词取图需要你自己的免费 [Unsplash Access Key](https://unsplash.com/developers)（申请只要一分钟）。没有 Key 时，关键词会改用内置示例图。粘贴图片地址或上传本地照片，则完全不需要 Key。
+
 ![任何你能说出名字的背景](assets/backdrops.jpg)
 
 ![四种心情，同一扇窗](assets/showcase-grid.jpg)

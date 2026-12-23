@@ -58,6 +58,8 @@ One backdrop, two moods — switch anytime. The glass adapts: clearer in light m
 
 Backdrops aren't built in. Type a keyword and Unsplash fetches the scenery — ocean today, nebula tonight — or bring your own photo from your library. Every shot below came from typing a different word.
 
+> 🔑 Keyword search needs your own free [Unsplash Access Key](https://unsplash.com/developers) (takes a minute to apply). Without one, keywords fall back to built-in sample photos. Pasting an image URL or uploading a local photo needs no key at all.
+
 ![Any backdrop you can name](assets/backdrops.jpg)
 
 ![Four moods, one window](assets/showcase-grid.jpg)
