@@ -45,7 +45,7 @@ body.rim-glass-light.rim-glass-on {
   );
   --rim-glass-note: color-mix(
     in srgb,
-    #fbfcfe calc(var(--rim-glass-note-opacity, 0.34) * 100%),
+    #fbfcfe calc(var(--rim-glass-note-opacity, 0.58) * 100%),
     transparent
   );
   --rim-glass-stroke: rgb(36 48 66 / 0.16);
@@ -157,6 +157,26 @@ body.rim-glass-on .markdown-reading-view,
 body.rim-glass-on .cm-content,
 body.rim-glass-on .cm-line {
   text-shadow: none;
+}
+
+body.theme-light.rim-glass-on .markdown-source-view,
+body.theme-light.rim-glass-on .markdown-preview-view,
+body.theme-light.rim-glass-on .markdown-reading-view,
+body.theme-light.rim-glass-on .markdown-source-view .inline-title,
+body.theme-light.rim-glass-on .markdown-preview-view .inline-title,
+body.theme-light.rim-glass-on .cm-content,
+body.theme-light.rim-glass-on .cm-line,
+body.theme-light.rim-glass-on .cm-content *,
+body.rim-glass-light.rim-glass-on .markdown-source-view,
+body.rim-glass-light.rim-glass-on .markdown-preview-view,
+body.rim-glass-light.rim-glass-on .markdown-reading-view,
+body.rim-glass-light.rim-glass-on .markdown-source-view .inline-title,
+body.rim-glass-light.rim-glass-on .markdown-preview-view .inline-title,
+body.rim-glass-light.rim-glass-on .cm-content,
+body.rim-glass-light.rim-glass-on .cm-line,
+body.rim-glass-light.rim-glass-on .cm-content * {
+  text-shadow: none;
+  filter: none;
 }
 
 body.rim-glass-on .workspace,

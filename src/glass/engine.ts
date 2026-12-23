@@ -22,8 +22,11 @@ interface LensRecord {
   image: SVGFEImageElement;
   maps: SVGFEDisplacementMapElement[];
   observer: ResizeObserver;
+  resizeTimer: number;
   key: string;
 }
+
+const RESIZE_DEBOUNCE_MS = 100;
 
 let lensSerial = 0;
 
@@ -133,10 +136,10 @@ export class GlassEngine {
     filter.append(rg, rgb);
     this.defs.appendChild(filter);
 
-    const observer = new ResizeObserver(() => this.refresh(el, false));
+    const observer = new ResizeObserver(() => this.scheduleRefresh(el));
     observer.observe(el);
 
-    this.lenses.set(el, { id, filter, image, maps, observer, key: "" });
+    this.lenses.set(el, { id, filter, image, maps, observer, resizeTimer: 0, key: "" });
     el.classList.add("rim-glass-lens");
     el.dataset.rimGlass = id;
     this.refresh(el, true);
@@ -149,6 +152,7 @@ export class GlassEngine {
     delete el.dataset.rimGlass;
     if (!record) return;
     record.observer.disconnect();
+    this.doc.defaultView?.clearTimeout(record.resizeTimer);
     record.filter.remove();
     this.lenses.delete(el);
   }
@@ -160,6 +164,17 @@ export class GlassEngine {
     });
     this.svg.remove();
     this.cache.clear();
+  }
+
+  private scheduleRefresh(el: HTMLElement): void {
+    const record = this.lenses.get(el);
+    if (!record) return;
+    const win = this.doc.defaultView ?? window;
+    win.clearTimeout(record.resizeTimer);
+    record.resizeTimer = win.setTimeout(() => {
+      record.resizeTimer = 0;
+      this.refresh(el, false);
+    }, RESIZE_DEBOUNCE_MS);
   }
 
   private refresh(el: HTMLElement, force: boolean): void {

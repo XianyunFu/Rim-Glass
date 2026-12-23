@@ -1,6 +1,7 @@
 import { Notice, Platform, Plugin, requestUrl } from "obsidian";
 import { isHttpImageUrl, isSafeWallpaperUrl, sampleWallpaper } from "./wallpaper/catalog";
-import { contrastMask, measureWallpaperLuminance } from "./wallpaper/luminance";
+import { contrastMask } from "./wallpaper/luminance";
+import { prepareWallpaper } from "./wallpaper/prepare";
 import { GlassEngine, type GlassOptics } from "./glass/engine";
 import { CHROME_SELECTOR, LENS_SELECTOR } from "./glass/surfaces";
 import {
@@ -30,10 +31,15 @@ export default class RimGlassPlugin extends Plugin {
   private painted = new Set<Document>();
   private themeBackup = new Map<Document, ThemeBackup>();
   private scanTimer = 0;
+  private scanQueued = false;
+  private resizeTimer = 0;
   private opticsKey = "";
   private wallpaperRequest = 0;
   private luminanceRequest = 0;
   private luminancePending = "";
+  private preparedWallpaperKey = "";
+  private preparedWallpaperUrl = "";
+  private preparedObjectUrl = "";
   private fetchingWallpaper = false;
   wallpaperError = "";
   private applyingScheme = false;
@@ -57,6 +63,7 @@ export default class RimGlassPlugin extends Plugin {
     );
     this.registerEvent(this.app.workspace.on("layout-change", () => this.scheduleScan()));
     this.registerEvent(this.app.workspace.on("css-change", () => this.apply()));
+    this.registerDomEvent(window, "resize", () => this.scheduleResizeScan());
 
     const media = window.matchMedia("(prefers-reduced-transparency: reduce)");
     const onMedia = () => this.apply();
@@ -84,6 +91,8 @@ export default class RimGlassPlugin extends Plugin {
 
   onunload(): void {
     window.clearTimeout(this.scanTimer);
+    window.clearTimeout(this.resizeTimer);
+    this.releasePreparedWallpaper();
     this.teardown();
     this.clearBodyClasses(document);
     this.restoreTheme(document);
@@ -189,9 +198,12 @@ export default class RimGlassPlugin extends Plugin {
     body.style.setProperty("--rim-glass-wallpaper-opacity", String(this.settings.wallpaperOpacity));
     body.style.setProperty("--rim-glass-wallpaper-dim", String(this.settings.wallpaperDim));
     const wallpaper = active && !reduce ? this.wallpaperUrl() : "";
-    body.classList.toggle("rim-glass-wallpaper", Boolean(wallpaper));
-    if (wallpaper && isSafeWallpaperUrl(wallpaper)) {
-      body.style.setProperty("--rim-glass-wallpaper", `url("${wallpaper}")`);
+    const display = wallpaper && this.preparedWallpaperKey === wallpaper && this.preparedWallpaperUrl
+      ? this.preparedWallpaperUrl
+      : wallpaper;
+    body.classList.toggle("rim-glass-wallpaper", Boolean(display));
+    if (display && isSafeWallpaperUrl(display)) {
+      body.style.setProperty("--rim-glass-wallpaper", `url("${display}")`);
       const luminance = this.settings.wallpaperLuminanceKey === wallpaper
         ? this.settings.wallpaperLuminance
         : null;
@@ -199,30 +211,53 @@ export default class RimGlassPlugin extends Plugin {
         "--rim-glass-mask",
         contrastMask(luminance !== null && luminance >= 0 ? luminance : null, light, this.settings.maskStrength),
       );
-      if (doc === document) this.ensureLuminance(wallpaper);
+      if (doc === document && wallpaper) this.ensurePreparedWallpaper(wallpaper);
     } else {
       body.style.removeProperty("--rim-glass-wallpaper");
       body.style.removeProperty("--rim-glass-mask");
+      if (doc === document) this.releasePreparedWallpaper();
     }
   }
 
-  private ensureLuminance(wallpaper: string): void {
-    if (this.settings.wallpaperLuminanceKey === wallpaper) return;
+  private ensurePreparedWallpaper(wallpaper: string): void {
+    if (this.preparedWallpaperKey === wallpaper && this.preparedWallpaperUrl) return;
     if (this.luminancePending === wallpaper) return;
     this.luminancePending = wallpaper;
-    void this.refreshLuminance(wallpaper);
+    void this.refreshPreparedWallpaper(wallpaper);
   }
 
-  private async refreshLuminance(wallpaper: string): Promise<void> {
+  private async refreshPreparedWallpaper(wallpaper: string): Promise<void> {
     const ticket = ++this.luminanceRequest;
-    const luminance = await measureWallpaperLuminance(wallpaper, () => this.readLocalWallpaper());
-    if (ticket !== this.luminanceRequest) return;
+    let prepared;
+    try {
+      prepared = await prepareWallpaper(wallpaper, () => this.readLocalWallpaper());
+    } catch {
+      prepared = { displayUrl: wallpaper, objectUrl: "", luminance: null };
+    }
+    if (ticket !== this.luminanceRequest) {
+      if (prepared.objectUrl) URL.revokeObjectURL(prepared.objectUrl);
+      return;
+    }
     this.luminancePending = "";
-    if (this.wallpaperUrl() !== wallpaper) return;
-    this.settings.wallpaperLuminance = luminance ?? -1;
+    if (this.wallpaperUrl() !== wallpaper) {
+      if (prepared.objectUrl) URL.revokeObjectURL(prepared.objectUrl);
+      return;
+    }
+    this.releasePreparedWallpaper();
+    this.preparedWallpaperKey = wallpaper;
+    this.preparedWallpaperUrl = prepared.displayUrl;
+    this.preparedObjectUrl = prepared.objectUrl;
+    this.settings.wallpaperLuminance = prepared.luminance ?? -1;
     this.settings.wallpaperLuminanceKey = wallpaper;
     await this.saveData(this.settings);
     this.apply();
+  }
+
+  private releasePreparedWallpaper(): void {
+    if (this.preparedObjectUrl) URL.revokeObjectURL(this.preparedObjectUrl);
+    this.preparedObjectUrl = "";
+    this.preparedWallpaperUrl = "";
+    this.preparedWallpaperKey = "";
   }
 
   private async readLocalWallpaper(): Promise<ArrayBuffer | null> {
@@ -412,7 +447,7 @@ export default class RimGlassPlugin extends Plugin {
 
   private noteOpacity(light: boolean): number {
     if (!light) return this.settings.noteOpacity;
-    return Math.min(0.72, this.tintValue(true) + 0.16);
+    return Math.min(0.82, Math.max(0.56, this.tintValue(true) + 0.4));
   }
 
   private optics(): GlassOptics {
@@ -430,7 +465,9 @@ export default class RimGlassPlugin extends Plugin {
 
   private watchDocument(doc: Document): void {
     if (this.observers.has(doc) || !doc.body) return;
-    const observer = new MutationObserver(() => this.scheduleScan());
+    const observer = new MutationObserver((records) => {
+      if (records.some(mutationNeedsScan)) this.scheduleScan();
+    });
     observer.observe(doc.body, { childList: true, subtree: true });
     this.observers.set(doc, observer);
     this.paintDocument(doc, this.settings.enabled && this.isMac);
@@ -446,8 +483,21 @@ export default class RimGlassPlugin extends Plugin {
   }
 
   private scheduleScan(): void {
-    window.clearTimeout(this.scanTimer);
-    this.scanTimer = window.setTimeout(() => this.scan(), 40);
+    if (this.scanQueued) return;
+    this.scanQueued = true;
+    this.scanTimer = window.setTimeout(() => {
+      this.scanQueued = false;
+      this.scanTimer = 0;
+      this.scan();
+    }, 100);
+  }
+
+  private scheduleResizeScan(): void {
+    window.clearTimeout(this.resizeTimer);
+    this.resizeTimer = window.setTimeout(() => {
+      this.resizeTimer = 0;
+      this.scan();
+    }, 100);
   }
 
   private scan(): void {
@@ -490,6 +540,9 @@ export default class RimGlassPlugin extends Plugin {
   }
 
   private teardown(): void {
+    window.clearTimeout(this.resizeTimer);
+    this.resizeTimer = 0;
+    this.releasePreparedWallpaper();
     for (const observer of this.observers.values()) observer.disconnect();
     this.observers.clear();
     for (const engine of this.engines.values()) engine.destroy();
@@ -541,6 +594,14 @@ function errorStatus(error: unknown): number {
 function asAppearance(value: string): AppearanceMode {
   if (value === "light" || value === "dark") return value;
   return "system";
+}
+
+function mutationNeedsScan(record: MutationRecord): boolean {
+  const target = record.target instanceof Element ? record.target : record.target.parentElement;
+  if (target?.closest(".cm-editor, .markdown-source-view, .markdown-preview-view, .markdown-reading-view")) {
+    return false;
+  }
+  return true;
 }
 
 export type { Language };
