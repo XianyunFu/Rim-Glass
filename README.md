@@ -46,6 +46,8 @@ Most glass themes blur what's behind a panel. Rim Glass **bends** it.
 
 ![Command palette refraction close-up](assets/command-palette.jpg)
 
+![Command palette in light mode](assets/command-palette-light.jpg)
+
 *The command palette's edge bends the text behind it — with a faint rainbow fringe.*
 
 ### 🖼️ Change the backdrop, change the mood
@@ -63,8 +65,6 @@ Each shot below came from typing a different keyword and letting Unsplash pick a
 ![Light mode, sea backdrop](assets/hero-light-sea.jpg)
 
 ![Light mode, flower backdrop](assets/hero-light-flower.jpg)
-
-![Command palette in light mode](assets/command-palette-light.jpg)
 
 The plugin does not change window transparency and installs no native modules. To see your desktop through the window, enable macOS's built-in translucent window in Appearance settings. That layer is macOS frosted glass; this plugin adds refraction along panel edges.
 

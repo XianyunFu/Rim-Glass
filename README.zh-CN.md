@@ -59,9 +59,9 @@ Mac 桌面端玻璃主题插件 —— 窗口背后铺上背景，
 
 ![浅色模式，花丛背景](assets/hero-light-flower.jpg)
 
-![浅色模式命令面板](assets/command-palette-light.jpg)
-
 ![命令面板折射特写](assets/command-palette.jpg)
+
+![浅色模式命令面板](assets/command-palette-light.jpg)
 
 *命令面板边缘：背后的文字被掰弯了，还拉出了一道彩虹边。*
 
