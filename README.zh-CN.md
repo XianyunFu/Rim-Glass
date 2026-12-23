@@ -32,7 +32,7 @@ Mac 桌面端玻璃主题插件 —— 窗口背后铺上背景，
 - 🌗 **浅色深色都行** —— 玻璃随外观自适应
 - 📝 **文字保持清楚** —— 折射只发生在面板边缘，你的写作永远不被扭曲
 
-![命令面板折射特写](assets/command-palette.jpg)
+![深色模式命令面板，樱花背景](assets/command-palette-dark-sakura.jpg)
 
 ![浅色模式命令面板，樱花背景](assets/command-palette-sakura.jpg)
 
@@ -66,6 +66,8 @@ Mac 桌面端玻璃主题插件 —— 窗口背后铺上背景，
 ![浅色模式，花丛背景](assets/hero-light-flower.jpg)
 
 ![浅色模式，樱花背景](assets/hero-light-sakura.jpg)
+
+![深色模式，同一张樱花背景](assets/hero-dark-sakura.jpg)
 
 插件不改窗口是否透明，也不安装原生模块。如果要透出桌面，请在外观设置里打开系统自带的半透明窗口。那一层是 macOS 磨砂，折射由本插件加在面板边缘。
 

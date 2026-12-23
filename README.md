@@ -33,7 +33,7 @@ Most glass themes blur what's behind a panel. Rim Glass **bends** it.
 - 🌗 **Light and dark** — glass adapts to both appearances
 - 📝 **Text stays crisp** — refraction lives on panel edges only; your writing is never distorted
 
-![Command palette refraction close-up](assets/command-palette.jpg)
+![Command palette in dark mode, sakura backdrop](assets/command-palette-dark-sakura.jpg)
 
 ![Command palette in light mode, sakura backdrop](assets/command-palette-sakura.jpg)
 
@@ -67,6 +67,8 @@ Each shot below came from typing a different keyword and letting Unsplash pick a
 ![Light mode, flower backdrop](assets/hero-light-flower.jpg)
 
 ![Light mode, sakura backdrop](assets/hero-light-sakura.jpg)
+
+![Dark mode, same sakura backdrop](assets/hero-dark-sakura.jpg)
 
 The plugin does not change window transparency and installs no native modules. To see your desktop through the window, enable macOS's built-in translucent window in Appearance settings. That layer is macOS frosted glass; this plugin adds refraction along panel edges.
 
