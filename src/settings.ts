@@ -214,34 +214,33 @@ export class RimGlassSettingTab extends PluginSettingTab {
         .setName(t(lang, "imageUrl"))
         .setDesc(t(lang, "imageUrlDesc"))
         .addText((text) => {
+          let draft = "";
           text
-            .setPlaceholder("https://images.unsplash.com/...")
-            .setValue(this.plugin.settings.wallpaperUrl)
-            .onChange(async (value) => {
-              this.plugin.settings.wallpaperUrl = value.trim();
-              this.plugin.settings.wallpaperCredit = "";
-              await this.plugin.saveData(this.plugin.settings);
+            .setPlaceholder("")
+            .setValue("")
+            .onChange((value) => {
+              draft = value.trim();
             });
-          const applyUrl = async () => {
-            const value = this.plugin.settings.wallpaperUrl.trim();
-            if (!value) {
-              await this.plugin.persist();
-              return;
-            }
-            if (!value.startsWith("https://")) {
-              new Notice(t(this.plugin.settings.language, "noticeHttps"));
-              return;
-            }
-            this.plugin.settings.wallpaperCredit = t(this.plugin.settings.language, "creditUrl");
-            await this.plugin.persist();
-          };
           text.inputEl.addEventListener("keydown", (event) => {
+            if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "a") {
+              event.stopPropagation();
+              text.inputEl.select();
+              return;
+            }
             if (event.key !== "Enter") return;
             event.preventDefault();
-            void applyUrl();
-          });
-          text.inputEl.addEventListener("blur", () => {
-            void applyUrl();
+            void (async () => {
+              if (!draft) return;
+              if (!draft.startsWith("https://")) {
+                new Notice(t(this.plugin.settings.language, "noticeHttps"));
+                return;
+              }
+              this.plugin.settings.wallpaperUrl = draft;
+              this.plugin.settings.wallpaperCredit = t(this.plugin.settings.language, "creditUrl");
+              await this.plugin.persist();
+              text.setValue("");
+              draft = "";
+            })();
           });
         });
     }
