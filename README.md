@@ -50,13 +50,17 @@ Most glass themes blur what's behind a panel. Rim Glass **bends** it.
 | 📝 Note area | Translucent glass; the backdrop shows through |
 | ⌘ Command palette, quick switcher, menus, modals, tooltips | Edge refraction, subtle chromatic dispersion, edge highlights |
 
-### 🖼️ Change the backdrop, change the mood
+### 🌗 Light and dark, same window
 
-Each shot below came from typing a different keyword and letting Unsplash pick a photo — backdrops aren't built in. Type a word, get a picture.
+One backdrop, two moods — switch anytime. The glass adapts: clearer in light mode, deeper in dark.
 
 ![Light mode, sakura backdrop](assets/hero-light-sakura.jpg)
 
 ![Dark mode, same sakura backdrop](assets/hero-dark-sakura.jpg)
+
+### 🖼️ Change the backdrop, change the mood
+
+Each shot below came from typing a different keyword and letting Unsplash pick a photo — backdrops aren't built in. Type a word, get a picture.
 
 ![Dark mode, deep blue backdrop](assets/hero-dark-blue.jpg)
 
