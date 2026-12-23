@@ -62,7 +62,7 @@ Backdrops aren't built in. Type a keyword and Unsplash fetches the scenery — o
 
 ![Any backdrop you can name](assets/backdrops.jpg)
 
-![Four moods, one window](assets/showcase-grid.jpg)
+![Four moods, one window](assets/showcase-grid2.jpg)
 
 *Four moods, one window — same glass, different light.*
 

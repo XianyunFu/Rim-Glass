@@ -61,7 +61,7 @@ Mac 桌面端玻璃主题插件 —— 窗口背后铺上背景，
 
 ![任何你能说出名字的背景](assets/backdrops.jpg)
 
-![四种心情，同一扇窗](assets/showcase-grid.jpg)
+![四种心情，同一扇窗](assets/showcase-grid2.jpg)
 
 *四种心情，同一扇窗——同一块玻璃，不同的光。*
 
