@@ -34,8 +34,6 @@ Mac 桌面端玻璃主题插件 —— 窗口背后铺上背景，
 
 ![深色模式命令面板，樱花背景](assets/command-palette-dark-sakura.jpg)
 
-![浅色模式命令面板，樱花背景](assets/command-palette-sakura.jpg)
-
 *命令面板边缘：背后的文字被掰弯了，还拉出了一道彩虹边。*
 
 ---

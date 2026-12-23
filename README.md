@@ -35,8 +35,6 @@ Most glass themes blur what's behind a panel. Rim Glass **bends** it.
 
 ![Command palette in dark mode, sakura backdrop](assets/command-palette-dark-sakura.jpg)
 
-![Command palette in light mode, sakura backdrop](assets/command-palette-sakura.jpg)
-
 *The command palette's edge bends the text behind it — with a faint rainbow fringe.*
 
 ---
