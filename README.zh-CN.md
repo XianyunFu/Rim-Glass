@@ -92,7 +92,7 @@ Mac 桌面端玻璃主题插件 —— 窗口背后铺上背景，
 
 ![玻璃设置](assets/settings-glass-promo.jpg)
 
-![背景设置](assets/settings-backdrop-promo.jpg)
+![背景设置](assets/settings-backdrop-promo2.jpg)
 
 - 🌐 语言：中文或 English
 - 🌗 外观：深色、浅色，或跟随系统。浅色模式的玻璃更透，背景细节能透出来，折射带更宽，边缘高光也更亮。浅色透明度可以滑动调节，默认是清透值

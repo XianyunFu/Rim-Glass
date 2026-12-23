@@ -93,7 +93,7 @@ The plugin does not depend on any particular theme. Before submitting to the com
 
 ![Glass settings](assets/settings-glass-promo.jpg)
 
-![Backdrop settings](assets/settings-backdrop-promo.jpg)
+![Backdrop settings](assets/settings-backdrop-promo2.jpg)
 
 - 🌐 Language: English or 中文
 - 🌗 Appearance: dark, light, or follow the system. Light mode uses clearer glass so the backdrop shows through, with a wider rim refraction and a brighter edge highlight. Light transparency is a slider, and the default is the clear value
