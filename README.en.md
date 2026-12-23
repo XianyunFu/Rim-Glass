@@ -1,0 +1,138 @@
+<div align="center">
+
+# 🪟 Rim Glass
+
+**Turn Obsidian into a pane of glass.**
+
+A glass theme plugin for Obsidian on macOS — a backdrop fills the window,
+and sidebars, notes, the command palette and menus become glass panels
+with real refraction along their edges.
+
+![version](https://img.shields.io/badge/version-0.1.3-blue)
+![platform](https://img.shields.io/badge/platform-macOS-lightgrey)
+![obsidian](https://img.shields.io/badge/Obsidian-%E2%89%A51.13.0-purple)
+![license](https://img.shields.io/badge/license-MIT-green)
+
+[简体中文](README.md) · **English**
+
+![Rim Glass preview](assets/hero-dark.jpg)
+
+</div>
+
+> 💡 Note text itself is never refracted. While scrolling and typing, words stay crisp — the glass is for your eyes, not a distraction for your text.
+
+---
+
+## ✨ Where the glass goes
+
+| Surface | Effect |
+| --- | --- |
+| 🖼️ Window backdrop | A colourful default backdrop, or your own image |
+| 🗂️ Sidebars, ribbon, status bar, title bar | Glass panels with edge refraction |
+| 📝 Note area | Translucent glass; the backdrop shows through |
+| ⌘ Command palette, quick switcher, menus, modals, tooltips | Edge refraction, subtle chromatic dispersion, edge highlights |
+
+![Command palette refraction close-up](assets/command-palette.jpg)
+
+*The command palette's edge bends the text behind it — with a faint rainbow fringe.*
+
+### 🖼️ Change the backdrop, change the mood
+
+| Ocean | Warm light |
+| --- | --- |
+| ![Ocean backdrop](assets/hero-ocean.jpg) | ![Warm backdrop](assets/hero-warm.jpg) |
+| Sunset | Nebula |
+| ![Sunset backdrop](assets/hero-sunset.jpg) | ![Nebula backdrop](assets/hero-nebula.jpg) |
+
+The plugin does not change window transparency and installs no native modules. To see your desktop through the window, enable macOS's built-in translucent window in Appearance settings. That layer is macOS frosted glass; this plugin adds refraction along panel edges.
+
+---
+
+## 🚀 Installation
+
+Requires **macOS** and Obsidian desktop **1.13.0** or newer.
+
+1. Prepare `manifest.json`, `main.js` and `styles.css` — build from source, or use the release assets for your version.
+2. Put the three files in your vault's plugin folder:
+
+```text
+<vault>/.obsidian/plugins/rim-glass/
+  manifest.json
+  main.js
+  styles.css
+```
+
+3. Open **Settings → Community plugins** and enable Rim Glass.
+4. Reload. The whole window should become glass panels over the backdrop; the command palette's edge should visibly bend what's behind it. 🔍
+
+The plugin does not depend on any particular theme. Before submitting to the community directory, it needs a public GitHub repository and a release whose tag matches the version in `manifest.json`.
+
+---
+
+## 🎛️ Settings
+
+- 🌗 Regular / Crystal modes
+- 🔭 Refraction strength, edge width, blur, dispersion, tint
+- 🪟 Whether to process floating layers
+- 🎨 Optional light tint for sidebars
+- ♿ Follow the system's "Reduce transparency" setting
+- 🖼️ Backdrop image: local upload, image URL, or Unsplash keyword. Press Enter after typing a keyword to fetch; "Next backdrop" or the rotate button swaps in another photo for the same keyword
+- ⌘ Run "Next backdrop" from the command palette
+- 🌫️ Backdrop opacity, backdrop dimming, note background
+- ↩️ Reset to defaults. A saved Unsplash Access Key is kept
+
+When the system enables Reduce Transparency, surfaces return to solid colours.
+
+---
+
+## 🔒 Network and privacy
+
+The plugin **collects no usage data** and has no account system.
+
+It only goes online when you choose a backdrop image:
+
+- 🔑 With an Unsplash Access Key, keyword search talks to `api.unsplash.com` to find photos and register the view. The Access Key lives only in your local plugin settings and is never sent anywhere else.
+- 🚫 Without an Access Key, keywords fall back to built-in sample images; nothing is searched on Unsplash.
+- 🌐 Sample images, image URLs you paste, and photos returned by Unsplash load from their respective image hosts.
+
+Locally uploaded images are stored in the plugin folder inside your vault.
+
+---
+
+## 🧭 What it can't do
+
+- 🍎 It cannot embed Apple's native Liquid Glass controls into the window.
+- 🖥️ The first version enables itself on macOS only.
+- 📱 No mobile support.
+
+---
+
+## 🛠️ Local development
+
+```bash
+npm install
+npm run build
+npm run preview
+```
+
+`npm run preview` opens a comparison page using the same lens. Turn refraction off and only blur remains — proof the bending comes from refraction, not frosted glass.
+
+While developing the plugin:
+
+```bash
+npm run dev
+```
+
+Put build output in a test vault's plugin folder; don't edit the files your main vault is actively using.
+
+---
+
+<div align="center">
+
+## 📄 License
+
+MIT
+
+*Made with 🪟 on a Mac in Kunming*
+
+</div>

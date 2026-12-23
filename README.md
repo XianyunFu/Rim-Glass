@@ -12,6 +12,8 @@ Mac 桌面端玻璃主题插件 —— 窗口背后铺上背景，
 ![obsidian](https://img.shields.io/badge/Obsidian-%E2%89%A51.13.0-purple)
 ![license](https://img.shields.io/badge/license-MIT-green)
 
+**简体中文** · [English](README.en.md)
+
 ![Rim Glass 预览](assets/hero-dark.jpg)
 
 </div>
