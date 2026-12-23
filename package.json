@@ -8,6 +8,7 @@
     "dev": "node esbuild.config.mjs",
     "build": "tsc --noEmit --skipLibCheck && node esbuild.config.mjs production && vite build",
     "preview": "vite --host 127.0.0.1 --port 43173",
+    "start": "node server/wallpaper.mjs",
     "check:lens": "node scripts/check-lens.mjs"
   },
   "keywords": [

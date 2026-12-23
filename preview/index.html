@@ -61,12 +61,25 @@
     </div>
 
     <aside class="controls">
-      <h2>对照</h2>
+      <h2>玻璃</h2>
       <label><input type="checkbox" id="lens-on" checked /> 液态折射</label>
       <label><input type="checkbox" id="palette-on" checked /> 显示命令面板</label>
       <label><input type="checkbox" id="menu-on" /> 显示菜单</label>
       <label>折射 <input type="range" id="refraction" min="0" max="40" value="32" /></label>
       <label>模糊 <input type="range" id="blur" min="0" max="24" value="3" /></label>
+      <label>染色 <input type="range" id="tint" min="10" max="80" value="42" /></label>
+      <label>笔记底色 <input type="range" id="note-opacity" min="35" max="100" value="72" /></label>
+
+      <h2>背景</h2>
+      <label>本地图片 <input type="file" id="wallpaper-file" accept="image/jpeg,image/png,image/webp" /></label>
+      <label>图片地址 <input type="url" id="wallpaper-url" placeholder="https://images.unsplash.com/..." /></label>
+      <button type="button" id="wallpaper-url-apply">使用这个地址</button>
+      <label>Unsplash 关键词 <input type="text" id="wallpaper-keyword" placeholder="nature 或 space" /></label>
+      <button type="button" id="wallpaper-keyword-apply">按关键词换图</button>
+      <label>背景透明度 <input type="range" id="wallpaper-opacity" min="15" max="100" value="100" /></label>
+      <label>背景压暗 <input type="range" id="wallpaper-dim" min="0" max="80" value="28" /></label>
+      <button type="button" id="wallpaper-clear">去掉背景</button>
+      <p id="credit"></p>
       <p id="status">正在准备透镜…</p>
     </aside>
 

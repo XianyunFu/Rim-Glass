@@ -56,12 +56,44 @@ h1 { font-size: 32px; }
   border-radius: 18px;
   overflow: hidden;
   background: #0c1017;
+  isolation: isolate;
+}
+
+.stage.has-wallpaper::before,
+.stage.has-wallpaper::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.stage.has-wallpaper::before {
+  z-index: 0;
+  background-image: var(--wallpaper-image);
+  background-size: cover;
+  background-position: center;
+  opacity: var(--wallpaper-opacity, 1);
+}
+
+.stage.has-wallpaper::after {
+  z-index: 0;
+  background: rgb(8 10 16 / var(--wallpaper-dim, 0.28));
+}
+
+.sidebar,
+.note {
+  position: relative;
+  z-index: 1;
 }
 
 .sidebar {
   padding: 18px 14px;
   background: color-mix(in srgb, var(--panel) 72%, transparent);
   border-right: 1px solid var(--line);
+}
+
+.stage.has-wallpaper .note {
+  background: rgb(12 16 23 / var(--note-opacity, 0.72));
 }
 
 .side-label { margin: 0 0 10px; font-size: 12px; }
@@ -139,9 +171,28 @@ h1 { font-size: 32px; }
   gap: 14px 22px;
 }
 
-.controls h2 { font-size: 15px; }
+.controls h2 { flex: 1 0 100%; font-size: 15px; }
 .controls label { display: grid; gap: 4px; min-width: 140px; font-size: 13px; color: var(--muted); }
-#status { flex: 1 1 220px; margin: 0; }
+.controls input[type="url"],
+.controls input[type="text"] {
+  min-width: 220px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #10141c;
+  color: var(--text);
+  padding: 6px 8px;
+  font: inherit;
+}
+.controls button {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #1a2230;
+  color: var(--text);
+  padding: 7px 10px;
+  font: inherit;
+}
+#status, #credit { flex: 1 1 220px; margin: 0; }
+#credit { color: var(--muted); font-size: 13px; }
 .controls input[type="checkbox"] { justify-self: start; }
 
 .rim-glass-defs {

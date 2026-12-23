@@ -60,6 +60,51 @@ body.rim-glass-solid .popover.hover-popover {
   -webkit-backdrop-filter: none;
 }
 
+body.rim-glass-wallpaper .workspace,
+body.rim-glass-wallpaper .workspace-split,
+body.rim-glass-wallpaper .workspace-tabs,
+body.rim-glass-wallpaper .workspace-tab-container,
+body.rim-glass-wallpaper .view-content {
+  background-color: transparent;
+}
+
+body.rim-glass-wallpaper .app-container::before,
+body.rim-glass-wallpaper .app-container::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+}
+
+body.rim-glass-wallpaper .app-container::before {
+  z-index: 0;
+  background-image: var(--rim-glass-wallpaper);
+  background-size: cover;
+  background-position: center;
+  opacity: var(--rim-glass-wallpaper-opacity, 1);
+}
+
+body.rim-glass-wallpaper .app-container::after {
+  z-index: 0;
+  background: rgb(8 10 16 / var(--rim-glass-wallpaper-dim, 0.28));
+}
+
+body.rim-glass-wallpaper .workspace,
+body.rim-glass-wallpaper .titlebar {
+  position: relative;
+  z-index: 1;
+}
+
+body.rim-glass-wallpaper .markdown-source-view,
+body.rim-glass-wallpaper .markdown-preview-view,
+body.rim-glass-wallpaper .markdown-reading-view {
+  background-color: color-mix(
+    in srgb,
+    var(--background-primary) calc(var(--rim-glass-note-opacity, 0.72) * 100%),
+    transparent
+  );
+}
+
 /* Keep the reading surface opaque and free of backdrop filters. */
 body.rim-glass-on .markdown-source-view,
 body.rim-glass-on .markdown-preview-view,

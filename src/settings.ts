@@ -2,6 +2,7 @@ import { App, PluginSettingTab, Setting } from "obsidian";
 import type RimGlassPlugin from "./main";
 
 export type GlassVariant = "regular" | "clear";
+export type WallpaperSource = "none" | "local" | "url" | "keyword";
 
 export interface RimGlassSettings {
   enabled: boolean;
@@ -14,6 +15,15 @@ export interface RimGlassSettings {
   panels: boolean;
   lenses: boolean;
   followSystem: boolean;
+  wallpaperSource: WallpaperSource;
+  wallpaperUrl: string;
+  wallpaperKeyword: string;
+  wallpaperFile: string;
+  wallpaperCredit: string;
+  wallpaperOpacity: number;
+  wallpaperDim: number;
+  noteOpacity: number;
+  unsplashKey: string;
 }
 
 export const DEFAULT_SETTINGS: RimGlassSettings = {
@@ -27,6 +37,15 @@ export const DEFAULT_SETTINGS: RimGlassSettings = {
   panels: true,
   lenses: true,
   followSystem: true,
+  wallpaperSource: "none",
+  wallpaperUrl: "",
+  wallpaperKeyword: "",
+  wallpaperFile: "",
+  wallpaperCredit: "",
+  wallpaperOpacity: 1,
+  wallpaperDim: 0.28,
+  noteOpacity: 0.72,
+  unsplashKey: "",
 };
 
 export class RimGlassSettingTab extends PluginSettingTab {
@@ -103,6 +122,96 @@ export class RimGlassSettingTab extends PluginSettingTab {
         }),
       );
 
+    new Setting(containerEl).setName("背景图片").setHeading();
+
+    new Setting(containerEl)
+      .setName("背景来源")
+      .setDesc("图片铺在工作区后面。命令面板会折射这张图和笔记。")
+      .addDropdown((dropdown) =>
+        dropdown
+          .addOption("none", "不使用")
+          .addOption("local", "本地图片")
+          .addOption("url", "图片地址")
+          .addOption("keyword", "Unsplash 关键词")
+          .setValue(this.plugin.settings.wallpaperSource)
+          .onChange(async (value) => {
+            this.plugin.settings.wallpaperSource = asSource(value);
+            await this.plugin.persist();
+            this.display();
+          }),
+      );
+
+    if (this.plugin.settings.wallpaperSource === "local") {
+      new Setting(containerEl)
+        .setName("上传本地图片")
+        .setDesc(this.plugin.settings.wallpaperFile ? "已保存一张本地图片。" : "支持 JPG、PNG、WebP，最大 8 MB。")
+        .addButton((button) =>
+          button.setButtonText("选择图片").onClick(() => this.pickLocalImage()),
+        );
+    }
+
+    if (this.plugin.settings.wallpaperSource === "url") {
+      new Setting(containerEl)
+        .setName("图片地址")
+        .setDesc("粘贴 https 图片地址，例如 Unsplash 的 images.unsplash.com 链接。")
+        .addText((text) =>
+          text
+            .setPlaceholder("https://images.unsplash.com/...")
+            .setValue(this.plugin.settings.wallpaperUrl)
+            .onChange(async (value) => {
+              this.plugin.settings.wallpaperUrl = value.trim();
+              this.plugin.settings.wallpaperCredit = "";
+              await this.plugin.persist();
+            }),
+        );
+    }
+
+    if (this.plugin.settings.wallpaperSource === "keyword") {
+      new Setting(containerEl)
+        .setName("关键词")
+        .setDesc("例如 nature、space、ocean。没有 Access Key 时，会先用内置的 Unsplash 示例图。")
+        .addText((text) =>
+          text
+            .setPlaceholder("nature")
+            .setValue(this.plugin.settings.wallpaperKeyword)
+            .onChange(async (value) => {
+              this.plugin.settings.wallpaperKeyword = value.trim();
+              await this.plugin.saveData(this.plugin.settings);
+            }),
+        )
+        .addButton((button) =>
+          button.setButtonText("换一张").onClick(async () => {
+            await this.plugin.applyKeywordWallpaper();
+            this.display();
+          }),
+        );
+
+      new Setting(containerEl)
+        .setName("Unsplash Access Key")
+        .setDesc("可选。在 unsplash.com/developers 创建应用后复制 Access Key。只存在本机插件设置里。")
+        .addText((text) => {
+          text.inputEl.type = "password";
+          text
+            .setPlaceholder("可选")
+            .setValue(this.plugin.settings.unsplashKey)
+            .onChange(async (value) => {
+              this.plugin.settings.unsplashKey = value.trim();
+              await this.plugin.saveData(this.plugin.settings);
+            });
+        });
+    }
+
+    if (this.plugin.settings.wallpaperCredit) {
+      containerEl.createEl("p", {
+        cls: "rim-glass-settings-lead",
+        text: this.plugin.settings.wallpaperCredit,
+      });
+    }
+
+    this.addSlider(containerEl, "背景透明度", "背景图本身的可见程度。", "wallpaperOpacity", 0.15, 1, 0.01);
+    this.addSlider(containerEl, "背景压暗", "在背景图上叠一层暗色，方便看字。", "wallpaperDim", 0, 0.8, 0.01);
+    this.addSlider(containerEl, "笔记底色", "数值越低，笔记后面的背景图越明显。", "noteOpacity", 0.35, 1, 0.01);
+
     new Setting(containerEl)
       .setName("跟随系统辅助功能")
       .setDesc("系统打开“降低透明度”时，改用实色表面。")
@@ -118,7 +227,7 @@ export class RimGlassSettingTab extends PluginSettingTab {
     containerEl: HTMLElement,
     name: string,
     desc: string,
-    key: "refraction" | "bevel" | "blur" | "dispersion" | "tint",
+    key: "refraction" | "bevel" | "blur" | "dispersion" | "tint" | "wallpaperOpacity" | "wallpaperDim" | "noteOpacity",
     min: number,
     max: number,
     step: number,
@@ -137,4 +246,22 @@ export class RimGlassSettingTab extends PluginSettingTab {
           }),
       );
   }
+
+  private pickLocalImage(): void {
+    const input = document.createElement("input");
+    input.type = "file";
+    input.accept = "image/jpeg,image/png,image/webp";
+    input.addEventListener("change", async () => {
+      const file = input.files?.[0];
+      if (!file) return;
+      await this.plugin.saveLocalWallpaper(file);
+      this.display();
+    });
+    input.click();
+  }
+}
+
+function asSource(value: string): RimGlassSettings["wallpaperSource"] {
+  if (value === "local" || value === "url" || value === "keyword") return value;
+  return "none";
 }

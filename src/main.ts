@@ -1,4 +1,5 @@
-import { Notice, Platform, Plugin } from "obsidian";
+import { Notice, Platform, Plugin, requestUrl } from "obsidian";
+import { isHttpImageUrl, sampleWallpaper } from "./wallpaper/catalog";
 import { GlassEngine, type GlassOptics } from "./glass/engine";
 import { LENS_SELECTOR } from "./glass/surfaces";
 import {
@@ -95,6 +96,75 @@ export default class RimGlassPlugin extends Plugin {
     body.classList.toggle("rim-glass-clear", this.settings.variant === "clear");
     body.classList.toggle("rim-glass-solid", active && reduce);
     body.style.setProperty("--rim-glass-tint", String(this.tintValue()));
+    body.style.setProperty("--rim-glass-note-opacity", String(this.settings.noteOpacity));
+    body.style.setProperty("--rim-glass-wallpaper-opacity", String(this.settings.wallpaperOpacity));
+    body.style.setProperty("--rim-glass-wallpaper-dim", String(this.settings.wallpaperDim));
+    const wallpaper = active && !reduce ? this.wallpaperUrl() : "";
+    body.classList.toggle("rim-glass-wallpaper", Boolean(wallpaper));
+    if (wallpaper) body.style.setProperty("--rim-glass-wallpaper", `url("${wallpaper}")`);
+    else body.style.removeProperty("--rim-glass-wallpaper");
+  }
+
+  private wallpaperUrl(): string {
+    if (this.settings.wallpaperSource === "url" && isHttpImageUrl(this.settings.wallpaperUrl)) {
+      return this.settings.wallpaperUrl;
+    }
+    if (
+      (this.settings.wallpaperSource === "local" || this.settings.wallpaperSource === "keyword") &&
+      this.settings.wallpaperUrl
+    ) {
+      return this.settings.wallpaperUrl;
+    }
+    return "";
+  }
+
+  async saveLocalWallpaper(file: File): Promise<void> {
+    if (file.size > 8 * 1024 * 1024) {
+      new Notice("图片超过 8 MB");
+      return;
+    }
+    const ext = file.type === "image/png" ? "png" : file.type === "image/webp" ? "webp" : "jpg";
+    const path = `${this.app.vault.configDir}/plugins/${this.manifest.id}/wallpaper.${ext}`;
+    await this.app.vault.adapter.writeBinary(path, await file.arrayBuffer());
+    this.settings.wallpaperSource = "local";
+    this.settings.wallpaperFile = path;
+    this.settings.wallpaperUrl = `${this.app.vault.adapter.getResourcePath(path)}?t=${Date.now()}`;
+    this.settings.wallpaperCredit = file.name;
+    await this.persist();
+  }
+
+  async applyKeywordWallpaper(): Promise<void> {
+    const keyword = this.settings.wallpaperKeyword.trim();
+    if (!keyword) {
+      new Notice("请先输入关键词");
+      return;
+    }
+
+    let photo = sampleWallpaper(keyword);
+    if (this.settings.unsplashKey) {
+      try {
+        const response = await requestUrl({
+          url: `https://api.unsplash.com/photos/random?query=${encodeURIComponent(keyword)}&orientation=landscape&content_filter=high`,
+          headers: {
+            Authorization: `Client-ID ${this.settings.unsplashKey}`,
+            "Accept-Version": "v1",
+          },
+        });
+        const image = response.json?.urls?.regular || response.json?.urls?.full;
+        if (typeof image === "string") {
+          const name = response.json?.user?.name || "Unsplash";
+          photo = { url: image, credit: `Photo by ${name} on Unsplash`, source: "unsplash" };
+        }
+      } catch {
+        new Notice("Unsplash 暂时没有返回图片，已改用示例图");
+      }
+    }
+
+    this.settings.wallpaperSource = "keyword";
+    this.settings.wallpaperUrl = photo.url;
+    this.settings.wallpaperCredit = photo.credit;
+    await this.persist();
+    if (photo.source === "sample") new Notice("当前使用示例图。填入 Unsplash Access Key 后可按关键词实时取图。");
   }
 
   private tintValue(): number {
@@ -188,7 +258,12 @@ export default class RimGlassPlugin extends Plugin {
       "rim-glass-lenses",
       "rim-glass-clear",
       "rim-glass-solid",
+      "rim-glass-wallpaper",
     );
     doc.body?.style.removeProperty("--rim-glass-tint");
+    doc.body?.style.removeProperty("--rim-glass-wallpaper");
+    doc.body?.style.removeProperty("--rim-glass-note-opacity");
+    doc.body?.style.removeProperty("--rim-glass-wallpaper-opacity");
+    doc.body?.style.removeProperty("--rim-glass-wallpaper-dim");
   }
 }

@@ -1,7 +1,29 @@
-import { defineConfig } from "vite";
+import { defineConfig, type Plugin } from "vite";
+import { handleWallpaperRequest } from "./server/wallpaper.mjs";
+
+function wallpaperApi(): Plugin {
+  return {
+    name: "rim-glass-wallpaper-api",
+    configureServer(server) {
+      server.middlewares.use((req, res, next) => {
+        void handleWallpaperRequest(req, res).then((handled) => {
+          if (!handled) next();
+        });
+      });
+    },
+    configurePreviewServer(server) {
+      server.middlewares.use((req, res, next) => {
+        void handleWallpaperRequest(req, res).then((handled) => {
+          if (!handled) next();
+        });
+      });
+    },
+  };
+}
 
 export default defineConfig({
   root: "preview",
+  plugins: [wallpaperApi()],
   server: {
     host: "127.0.0.1",
     port: 43173,
