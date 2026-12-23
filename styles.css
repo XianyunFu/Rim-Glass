@@ -40,12 +40,12 @@ body.theme-light.rim-glass-on,
 body.rim-glass-light.rim-glass-on {
   --rim-glass-fill: color-mix(
     in srgb,
-    #f4f7fb calc(var(--rim-glass-tint, 0.66) * 100%),
+    #f4f7fb calc(var(--rim-glass-tint, 0.26) * 100%),
     transparent
   );
   --rim-glass-note: color-mix(
     in srgb,
-    #fbfcfe calc(var(--rim-glass-note-opacity, 0.78) * 100%),
+    #fbfcfe calc(var(--rim-glass-note-opacity, 0.45) * 100%),
     transparent
   );
   --rim-glass-stroke: rgb(36 48 66 / 0.16);
@@ -154,7 +154,9 @@ body.rim-glass-light.rim-glass-panels .status-bar,
 body.rim-glass-light.rim-glass-panels .workspace-split.mod-left-split,
 body.rim-glass-light.rim-glass-panels .workspace-split.mod-right-split {
   box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 0.78),
+    inset 0 1px 0 rgb(255 255 255 / 0.98),
+    inset 0 0 0 1px rgb(255 255 255 / 0.55),
+    inset 0 -1px 0 rgb(255 255 255 / 0.28),
     var(--rim-glass-shadow);
 }
 
@@ -216,7 +218,7 @@ body.rim-glass-on .workspace-tab-header.is-active {
 
 body.theme-light.rim-glass-on .workspace-tab-header.is-active,
 body.rim-glass-light.rim-glass-on .workspace-tab-header.is-active {
-  background-color: rgb(255 255 255 / 0.62) !important;
+  background-color: rgb(255 255 255 / 0.34) !important;
 }
 
 body.rim-glass-lenses .rim-glass-lens,
@@ -244,7 +246,7 @@ body.rim-glass-light.rim-glass-clear.rim-glass-lenses .rim-glass-lens,
 body.rim-glass-light.rim-glass-clear.rim-glass-lenses .rim-glass-frost,
 body.theme-light.rim-glass-clear.rim-glass-lenses .rim-glass-lens,
 body.theme-light.rim-glass-clear.rim-glass-lenses .rim-glass-frost {
-  background-color: rgb(255 255 255 / 0.52) !important;
+  background-color: rgb(255 255 255 / 0.22) !important;
 }
 
 body.rim-glass-lenses .prompt .prompt-input-container,
@@ -285,7 +287,9 @@ body.rim-glass-light.rim-glass-lenses .suggestion-container,
 body.rim-glass-light.rim-glass-lenses .notice,
 body.rim-glass-light.rim-glass-lenses .popover.hover-popover {
   box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 0.86),
+    inset 0 1px 0 rgb(255 255 255 / 1),
+    inset 0 0 0 1px rgb(255 255 255 / 0.62),
+    inset 0 -1px 0 rgb(255 255 255 / 0.32),
     0 18px 44px rgb(36 48 66 / 0.16);
 }
 

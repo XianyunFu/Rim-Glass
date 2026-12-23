@@ -7,7 +7,7 @@
 Mac 桌面端玻璃主题插件 —— 窗口背后铺上背景，
 侧栏、笔记区、命令面板和菜单变成透出背景的玻璃，边缘带真实折射。
 
-![version](https://img.shields.io/badge/version-0.1.5-blue)
+![version](https://img.shields.io/badge/version-0.1.6-blue)
 ![platform](https://img.shields.io/badge/platform-macOS-lightgrey)
 ![obsidian](https://img.shields.io/badge/Obsidian-%E2%89%A51.13.0-purple)
 ![license](https://img.shields.io/badge/license-MIT-green)
@@ -93,7 +93,7 @@ Mac 桌面端玻璃主题插件 —— 窗口背后铺上背景，
 ## 🎛️ 设置
 
 - 🌐 语言：中文或 English
-- 🌗 外观：深色、浅色，或跟随系统。浅色模式会加厚浅色玻璃，在背景上叠一层亮色，并加深边缘，方便看字
+- 🌗 外观：深色、浅色，或跟随系统。浅色模式的玻璃更透，背景细节能透出来，折射带更宽，边缘高光也更亮
 - 🌗 常规 / 清透两种模式
 - 🔭 折射强度、边缘宽度、模糊、色散、染色
 - 🪟 是否处理悬浮层
