@@ -19,7 +19,7 @@ const SAMPLES: SamplePhoto[] = [
   { tags: ["desert", "沙漠"], id: "photo-1509316785289-025f5b846b35", credit: "Unsplash 示例：沙漠" },
 ];
 
-export function sampleWallpaper(keyword: string, previousUrl = ""): WallpaperPhoto {
+export function sampleWallpaper(keyword: string, previousUrl = "", language: "zh" | "en" = "zh"): WallpaperPhoto {
   const query = keyword.trim().toLowerCase();
   const matched = SAMPLES.filter((photo) => photo.tags.some((tag) => query.includes(tag)));
   const pool = matched.length > 0 ? matched : SAMPLES;
@@ -39,9 +39,21 @@ export function sampleWallpaper(keyword: string, previousUrl = ""): WallpaperPho
   }
   return {
     url: sampleUrl(photo.id),
-    credit: photo.credit,
+    credit: language === "en" ? englishCredit(photo.credit) : photo.credit,
     source: "sample",
   };
+}
+
+function englishCredit(credit: string): string {
+  const labels: Record<string, string> = {
+    "Unsplash 示例：森林": "Unsplash sample: forest",
+    "Unsplash 示例：星空": "Unsplash sample: night sky",
+    "Unsplash 示例：海面": "Unsplash sample: sea",
+    "Unsplash 示例：山": "Unsplash sample: mountain",
+    "Unsplash 示例：城市": "Unsplash sample: city",
+    "Unsplash 示例：沙漠": "Unsplash sample: desert",
+  };
+  return labels[credit] ?? credit;
 }
 
 function sampleUrl(id: string): string {

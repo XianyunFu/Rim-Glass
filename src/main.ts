@@ -6,11 +6,20 @@ import {
   prefersReducedTransparency,
   supportsBackdropRefraction,
 } from "./glass/support";
+import { detectLanguage, t, type Language, type MessageKey } from "./i18n";
 import {
   DEFAULT_SETTINGS,
   RimGlassSettingTab,
+  type AppearanceMode,
   type RimGlassSettings,
 } from "./settings";
+
+type Scheme = "light" | "dark";
+
+interface ThemeBackup {
+  light: boolean;
+  dark: boolean;
+}
 
 export default class RimGlassPlugin extends Plugin {
   settings: RimGlassSettings = { ...DEFAULT_SETTINGS };
@@ -18,36 +27,18 @@ export default class RimGlassPlugin extends Plugin {
   private engines = new Map<Document, GlassEngine>();
   private observers = new Map<Document, MutationObserver>();
   private painted = new Set<Document>();
+  private themeBackup = new Map<Document, ThemeBackup>();
   private scanTimer = 0;
   private opticsKey = "";
   private wallpaperRequest = 0;
   private fetchingWallpaper = false;
+  private applyingScheme = false;
+  private savedThemeConfig: string | null = null;
 
   async onload(): Promise<void> {
     await this.loadSettings();
     this.addSettingTab(new RimGlassSettingTab(this.app, this));
-
-    this.addCommand({
-      id: "toggle",
-      name: "开关玻璃主题",
-      callback: async () => {
-        this.settings.enabled = !this.settings.enabled;
-        await this.persist();
-        new Notice(this.settings.enabled ? "玻璃主题已打开" : "玻璃主题已关闭");
-      },
-    });
-
-    this.addCommand({
-      id: "next-wallpaper",
-      name: "换一张背景",
-      callback: async () => {
-        if (this.settings.wallpaperSource !== "keyword") {
-          new Notice("先把背景来源设为 Unsplash 关键词");
-          return;
-        }
-        await this.applyKeywordWallpaper();
-      },
-    });
+    this.refreshCommands();
 
     this.registerEvent(
       this.app.workspace.on("window-open", (_workspaceWindow, win) => {
@@ -61,11 +52,19 @@ export default class RimGlassPlugin extends Plugin {
       }),
     );
     this.registerEvent(this.app.workspace.on("layout-change", () => this.scheduleScan()));
+    this.registerEvent(this.app.workspace.on("css-change", () => this.apply()));
 
     const media = window.matchMedia("(prefers-reduced-transparency: reduce)");
     const onMedia = () => this.apply();
     media.addEventListener("change", onMedia);
     this.register(() => media.removeEventListener("change", onMedia));
+
+    const schemeMedia = window.matchMedia("(prefers-color-scheme: dark)");
+    const onScheme = () => {
+      if (this.settings.appearance === "system") this.apply();
+    };
+    schemeMedia.addEventListener("change", onScheme);
+    this.register(() => schemeMedia.removeEventListener("change", onScheme));
 
     this.app.workspace.onLayoutReady(() => {
       this.apply();
@@ -83,6 +82,43 @@ export default class RimGlassPlugin extends Plugin {
     window.clearTimeout(this.scanTimer);
     this.teardown();
     this.clearBodyClasses(document);
+    this.restoreTheme(document);
+  }
+
+  text(key: MessageKey): string {
+    return t(this.settings.language, key);
+  }
+
+  refreshCommands(): void {
+    this.removeCommand("toggle");
+    this.removeCommand("next-wallpaper");
+    this.addCommand({
+      id: "toggle",
+      name: this.text("commandToggle"),
+      callback: async () => {
+        this.settings.enabled = !this.settings.enabled;
+        await this.persist();
+        new Notice(this.settings.enabled ? this.text("noticeOn") : this.text("noticeOff"));
+      },
+    });
+    this.addCommand({
+      id: "next-wallpaper",
+      name: this.text("commandNext"),
+      callback: async () => {
+        if (this.settings.wallpaperSource !== "keyword") {
+          new Notice(this.text("noticeNeedKeywordSource"));
+          return;
+        }
+        await this.applyKeywordWallpaper();
+      },
+    });
+  }
+
+  displayCredit(): string {
+    if (this.settings.wallpaperSource === "url" && this.settings.wallpaperUrl) {
+      return this.text("creditUrl");
+    }
+    return this.settings.wallpaperCredit;
   }
 
   async persist(): Promise<void> {
@@ -92,13 +128,23 @@ export default class RimGlassPlugin extends Plugin {
 
   private async loadSettings(): Promise<void> {
     const stored = (await this.loadData()) as Partial<RimGlassSettings> | null;
-    this.settings = { ...DEFAULT_SETTINGS, ...stored };
+    this.settings = {
+      ...DEFAULT_SETTINGS,
+      language: detectLanguage(),
+      ...stored,
+    };
+    this.settings.language = this.settings.language === "en" ? "en" : "zh";
+    this.settings.appearance = asAppearance(this.settings.appearance);
   }
 
   private apply(): void {
+    if (this.applyingScheme) return;
     const active = this.settings.enabled && this.isMac;
     this.paintDocument(document, active);
     for (const doc of this.engines.keys()) {
+      if (doc !== document) this.paintDocument(doc, active);
+    }
+    for (const doc of this.observers.keys()) {
       if (doc !== document) this.paintDocument(doc, active);
     }
     if (!active) {
@@ -115,13 +161,25 @@ export default class RimGlassPlugin extends Plugin {
     this.painted.add(doc);
     const reduce =
       this.settings.followSystem && prefersReducedTransparency();
+    const scheme = this.resolvedScheme();
+    if (active) {
+      this.applyScheme(doc, scheme);
+      if (doc === document) this.syncObsidianTheme(scheme);
+    } else {
+      this.restoreTheme(doc);
+      if (doc === document) this.syncObsidianTheme("restore");
+    }
+
+    const light = scheme === "light";
     body.classList.toggle("rim-glass-on", active && !reduce);
     body.classList.toggle("rim-glass-panels", active && !reduce && this.settings.panels);
     body.classList.toggle("rim-glass-lenses", active && !reduce && this.settings.lenses);
     body.classList.toggle("rim-glass-clear", this.settings.variant === "clear");
     body.classList.toggle("rim-glass-solid", active && reduce);
-    body.style.setProperty("--rim-glass-tint", String(this.tintValue()));
-    body.style.setProperty("--rim-glass-note-opacity", String(this.settings.noteOpacity));
+    body.classList.toggle("rim-glass-light", active && light);
+    body.classList.toggle("rim-glass-dark", active && !light);
+    body.style.setProperty("--rim-glass-tint", String(this.tintValue(light)));
+    body.style.setProperty("--rim-glass-note-opacity", String(this.noteOpacity(light)));
     body.style.setProperty("--rim-glass-wallpaper-opacity", String(this.settings.wallpaperOpacity));
     body.style.setProperty("--rim-glass-wallpaper-dim", String(this.settings.wallpaperDim));
     const wallpaper = active && !reduce ? this.wallpaperUrl() : "";
@@ -130,6 +188,68 @@ export default class RimGlassPlugin extends Plugin {
       body.style.setProperty("--rim-glass-wallpaper", `url("${wallpaper}")`);
     }
     else body.style.removeProperty("--rim-glass-wallpaper");
+  }
+
+  private resolvedScheme(): Scheme {
+    if (this.settings.appearance === "light") return "light";
+    if (this.settings.appearance === "dark") return "dark";
+    return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+  }
+
+  private applyScheme(doc: Document, scheme: Scheme): void {
+    const body = doc.body;
+    if (!body) return;
+    if (!this.themeBackup.has(doc)) {
+      this.themeBackup.set(doc, {
+        light: body.classList.contains("theme-light"),
+        dark: body.classList.contains("theme-dark"),
+      });
+    }
+    const light = scheme === "light";
+    if (body.classList.contains("theme-light") === light && body.classList.contains("theme-dark") === !light) {
+      return;
+    }
+    this.applyingScheme = true;
+    body.classList.toggle("theme-light", light);
+    body.classList.toggle("theme-dark", !light);
+    this.applyingScheme = false;
+  }
+
+  private syncObsidianTheme(scheme: Scheme | "restore"): void {
+    const vault = this.app.vault as typeof this.app.vault & {
+      getConfig?: (key: string) => unknown;
+      setConfig?: (key: string, value: unknown) => void;
+    };
+    if (typeof vault.setConfig !== "function") return;
+    try {
+      if (scheme === "restore") {
+        if (this.savedThemeConfig !== null) vault.setConfig("theme", this.savedThemeConfig);
+        this.savedThemeConfig = null;
+        return;
+      }
+      if (this.savedThemeConfig === null && typeof vault.getConfig === "function") {
+        const current = vault.getConfig("theme");
+        this.savedThemeConfig = typeof current === "string" ? current : "";
+      }
+      const next = this.settings.appearance === "system"
+        ? "system"
+        : scheme === "light" ? "moonstone" : "obsidian";
+      if (vault.getConfig?.("theme") === next) return;
+      vault.setConfig("theme", next);
+    } catch {
+      // Older app builds may not expose the appearance config. Body classes still switch.
+    }
+  }
+
+  private restoreTheme(doc: Document): void {
+    const body = doc.body;
+    const backup = this.themeBackup.get(doc);
+    if (!body || !backup) return;
+    this.applyingScheme = true;
+    body.classList.toggle("theme-light", backup.light);
+    body.classList.toggle("theme-dark", backup.dark);
+    this.applyingScheme = false;
+    this.themeBackup.delete(doc);
   }
 
   private wallpaperUrl(): string {
@@ -147,11 +267,11 @@ export default class RimGlassPlugin extends Plugin {
 
   async saveLocalWallpaper(file: File): Promise<void> {
     if (file.size > 8 * 1024 * 1024) {
-      new Notice("图片超过 8 MB");
+      new Notice(this.text("noticeTooBig"));
       return;
     }
     if (file.type !== "image/jpeg" && file.type !== "image/png" && file.type !== "image/webp") {
-      new Notice("只支持 JPG、PNG 或 WebP");
+      new Notice(this.text("noticeBadType"));
       return;
     }
     const ext = file.type === "image/png" ? "png" : file.type === "image/webp" ? "webp" : "jpg";
@@ -167,16 +287,16 @@ export default class RimGlassPlugin extends Plugin {
   async applyKeywordWallpaper(): Promise<boolean> {
     const keyword = this.settings.wallpaperKeyword.trim();
     if (!keyword) {
-      new Notice("请先输入关键词");
+      new Notice(this.text("noticeNeedKeyword"));
       return false;
     }
     if (this.fetchingWallpaper) return false;
 
     const ticket = ++this.wallpaperRequest;
     this.fetchingWallpaper = true;
-    new Notice("正在取图");
+    new Notice(this.text("noticeFetching"));
 
-    let photo = sampleWallpaper(keyword, this.settings.wallpaperUrl);
+    let photo = sampleWallpaper(keyword, this.settings.wallpaperUrl, this.settings.language);
     try {
       if (this.settings.unsplashKey) {
         try {
@@ -184,10 +304,10 @@ export default class RimGlassPlugin extends Plugin {
         } catch (error) {
           const status = errorStatus(error);
           if (status === 401 || status === 403) {
-            new Notice("Unsplash Access Key 无效，背景没有更换");
+            new Notice(this.text("noticeBadKey"));
             return false;
           }
-          new Notice("Unsplash 暂时没有返回图片，已改用示例图");
+          new Notice(this.text("noticeUnsplashFallback"));
         }
       }
     } finally {
@@ -201,13 +321,13 @@ export default class RimGlassPlugin extends Plugin {
     this.settings.wallpaperCredit = photo.credit;
     await this.persist();
     if (photo.source === "sample" && !this.settings.unsplashKey) {
-      new Notice("当前使用示例图。填入 Unsplash Access Key 后可按关键词实时取图。");
+      new Notice(this.text("noticeSample"));
     }
     return true;
   }
 
   private async fetchUnsplashPhoto(keyword: string) {
-    let photo = sampleWallpaper(keyword);
+    let photo = sampleWallpaper(keyword, "", this.settings.language);
     for (let attempt = 0; attempt < 3; attempt++) {
       const response = await requestUrl({
         url: `https://api.unsplash.com/photos/random?query=${encodeURIComponent(keyword)}&orientation=landscape&content_filter=high`,
@@ -235,20 +355,29 @@ export default class RimGlassPlugin extends Plugin {
     return photo;
   }
 
-  private tintValue(): number {
-    if (this.settings.variant === "clear") return Math.min(this.settings.tint, 0.28);
-    return this.settings.tint;
+  private tintValue(light = this.resolvedScheme() === "light"): number {
+    const base = this.settings.variant === "clear"
+      ? Math.min(this.settings.tint, 0.28)
+      : this.settings.tint;
+    if (!light) return base;
+    return Math.min(0.86, base + (this.settings.variant === "clear" ? 0.22 : 0.24));
+  }
+
+  private noteOpacity(light: boolean): number {
+    if (!light) return this.settings.noteOpacity;
+    return Math.min(1, 0.34 + this.settings.noteOpacity * 0.66);
   }
 
   private optics(): GlassOptics {
     const clear = this.settings.variant === "clear";
+    const light = this.resolvedScheme() === "light";
     return {
-      refraction: this.settings.refraction,
+      refraction: light ? Math.min(this.settings.refraction, 16) : this.settings.refraction,
       bevel: this.settings.bevel,
       blur: clear ? Math.min(this.settings.blur, 6) : this.settings.blur,
-      dispersion: this.settings.dispersion,
-      saturate: clear ? 1.35 : 1.2,
-      tint: this.tintValue(),
+      dispersion: light ? this.settings.dispersion * 0.45 : this.settings.dispersion,
+      saturate: light ? (clear ? 1.12 : 1.06) : clear ? 1.35 : 1.2,
+      tint: this.tintValue(light),
     };
   }
 
@@ -266,6 +395,7 @@ export default class RimGlassPlugin extends Plugin {
     this.engines.get(doc)?.destroy();
     this.engines.delete(doc);
     this.clearBodyClasses(doc);
+    this.restoreTheme(doc);
   }
 
   private scheduleScan(): void {
@@ -317,9 +447,14 @@ export default class RimGlassPlugin extends Plugin {
     this.observers.clear();
     for (const engine of this.engines.values()) engine.destroy();
     this.engines.clear();
-    for (const doc of this.painted) this.clearBodyClasses(doc);
+    for (const doc of this.painted) {
+      this.clearBodyClasses(doc);
+      this.restoreTheme(doc);
+    }
     this.painted.clear();
     this.clearBodyClasses(document);
+    this.restoreTheme(document);
+    this.syncObsidianTheme("restore");
   }
 
   private clearBodyClasses(doc: Document): void {
@@ -331,6 +466,8 @@ export default class RimGlassPlugin extends Plugin {
       "rim-glass-clear",
       "rim-glass-solid",
       "rim-glass-wallpaper",
+      "rim-glass-light",
+      "rim-glass-dark",
     );
     doc.body?.style.removeProperty("--rim-glass-tint");
     doc.body?.style.removeProperty("--rim-glass-wallpaper");
@@ -347,3 +484,10 @@ function errorStatus(error: unknown): number {
   }
   return 0;
 }
+
+function asAppearance(value: string): AppearanceMode {
+  if (value === "light" || value === "dark") return value;
+  return "system";
+}
+
+export type { Language };

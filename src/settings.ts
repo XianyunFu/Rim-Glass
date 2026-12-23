@@ -1,11 +1,15 @@
 import { App, Notice, PluginSettingTab, Setting } from "obsidian";
 import type RimGlassPlugin from "./main";
+import { t, type Language } from "./i18n";
 
 export type GlassVariant = "regular" | "clear";
 export type WallpaperSource = "none" | "local" | "url" | "keyword";
+export type AppearanceMode = "system" | "light" | "dark";
 
 export interface RimGlassSettings {
   enabled: boolean;
+  language: Language;
+  appearance: AppearanceMode;
   variant: GlassVariant;
   refraction: number;
   bevel: number;
@@ -28,6 +32,8 @@ export interface RimGlassSettings {
 
 export const DEFAULT_SETTINGS: RimGlassSettings = {
   enabled: true,
+  language: "zh",
+  appearance: "system",
   variant: "regular",
   refraction: 22,
   bevel: 18,
@@ -59,6 +65,7 @@ export class RimGlassSettingTab extends PluginSettingTab {
 
   display(): void {
     const { containerEl } = this;
+    const lang = this.plugin.settings.language;
     containerEl.empty();
     if (this.plugin.settings.wallpaperUrl) {
       this.appliedKeyword = this.plugin.settings.wallpaperKeyword.trim();
@@ -66,21 +73,52 @@ export class RimGlassSettingTab extends PluginSettingTab {
 
     containerEl.createEl("p", {
       cls: "rim-glass-settings-lead",
-      text: "启用后，Obsidian 整窗换成玻璃主题：背后铺上背景，侧栏、标签栏、笔记区和命令面板都变成透出背景的玻璃。笔记文字本身不折射，滚动和输入保持清楚。",
+      text: t(lang, "lead"),
     });
 
     if (!this.plugin.isMac) {
       containerEl.createEl("p", {
         cls: "rim-glass-settings-lead",
-        text: "当前系统不是 macOS。这一版只在 Mac 桌面端启用效果。",
+        text: t(lang, "macOnly"),
       });
     }
 
-    new Setting(containerEl).setName("玻璃").setHeading();
+    new Setting(containerEl)
+      .setName(t(lang, "language"))
+      .setDesc(t(lang, "languageDesc"))
+      .addDropdown((dropdown) =>
+        dropdown
+          .addOption("zh", t(lang, "chinese"))
+          .addOption("en", t(lang, "english"))
+          .setValue(this.plugin.settings.language)
+          .onChange(async (value) => {
+            this.plugin.settings.language = value === "en" ? "en" : "zh";
+            await this.plugin.persist();
+            this.plugin.refreshCommands();
+            this.display();
+          }),
+      );
 
     new Setting(containerEl)
-      .setName("启用 Rim Glass")
-      .setDesc("关闭后，界面回到当前主题的原样。")
+      .setName(t(lang, "appearance"))
+      .setDesc(t(lang, "appearanceDesc"))
+      .addDropdown((dropdown) =>
+        dropdown
+          .addOption("system", t(lang, "appearanceSystem"))
+          .addOption("light", t(lang, "appearanceLight"))
+          .addOption("dark", t(lang, "appearanceDark"))
+          .setValue(this.plugin.settings.appearance)
+          .onChange(async (value) => {
+            this.plugin.settings.appearance = asAppearance(value);
+            await this.plugin.persist();
+          }),
+      );
+
+    new Setting(containerEl).setName(t(lang, "glassHeading")).setHeading();
+
+    new Setting(containerEl)
+      .setName(t(lang, "enable"))
+      .setDesc(t(lang, "enableDesc"))
       .addToggle((toggle) =>
         toggle.setValue(this.plugin.settings.enabled).onChange(async (value) => {
           this.plugin.settings.enabled = value;
@@ -89,12 +127,12 @@ export class RimGlassSettingTab extends PluginSettingTab {
       );
 
     new Setting(containerEl)
-      .setName("玻璃样式")
-      .setDesc("常规更易读。清透会降低染色，让背后的内容更明显。")
+      .setName(t(lang, "variant"))
+      .setDesc(t(lang, "variantDesc"))
       .addDropdown((dropdown) =>
         dropdown
-          .addOption("regular", "常规")
-          .addOption("clear", "清透")
+          .addOption("regular", t(lang, "regular"))
+          .addOption("clear", t(lang, "clear"))
           .setValue(this.plugin.settings.variant)
           .onChange(async (value) => {
             this.plugin.settings.variant = value === "clear" ? "clear" : "regular";
@@ -102,15 +140,15 @@ export class RimGlassSettingTab extends PluginSettingTab {
           }),
       );
 
-    this.addSlider(containerEl, "折射强度", "边缘把背后内容掰弯的幅度，单位是像素。", "refraction", 0, 40, 1);
-    this.addSlider(containerEl, "边缘宽度", "折射从边缘向内延伸的距离。", "bevel", 8, 36, 1);
-    this.addSlider(containerEl, "模糊", "折射之外的轻微磨砂。", "blur", 0, 24, 1);
-    this.addSlider(containerEl, "色散", "边缘红蓝分离的程度。", "dispersion", 0, 1, 0.05);
-    this.addSlider(containerEl, "染色", "玻璃表面的底色浓度。", "tint", 0.1, 0.8, 0.02);
+    this.addSlider(containerEl, t(lang, "refraction"), t(lang, "refractionDesc"), "refraction", 0, 40, 1);
+    this.addSlider(containerEl, t(lang, "bevel"), t(lang, "bevelDesc"), "bevel", 8, 36, 1);
+    this.addSlider(containerEl, t(lang, "blur"), t(lang, "blurDesc"), "blur", 0, 24, 1);
+    this.addSlider(containerEl, t(lang, "dispersion"), t(lang, "dispersionDesc"), "dispersion", 0, 1, 0.05);
+    this.addSlider(containerEl, t(lang, "tint"), t(lang, "tintDesc"), "tint", 0.1, 0.8, 0.02);
 
     new Setting(containerEl)
-      .setName("悬浮层折射")
-      .setDesc("给侧栏、笔记区、命令面板、菜单和弹窗的边缘加折射。")
+      .setName(t(lang, "lenses"))
+      .setDesc(t(lang, "lensesDesc"))
       .addToggle((toggle) =>
         toggle.setValue(this.plugin.settings.lenses).onChange(async (value) => {
           this.plugin.settings.lenses = value;
@@ -119,8 +157,8 @@ export class RimGlassSettingTab extends PluginSettingTab {
       );
 
     new Setting(containerEl)
-      .setName("侧栏轻染色")
-      .setDesc("左右侧栏、功能栏和状态栏做成玻璃面板。")
+      .setName(t(lang, "panels"))
+      .setDesc(t(lang, "panelsDesc"))
       .addToggle((toggle) =>
         toggle.setValue(this.plugin.settings.panels).onChange(async (value) => {
           this.plugin.settings.panels = value;
@@ -128,17 +166,17 @@ export class RimGlassSettingTab extends PluginSettingTab {
         }),
       );
 
-    new Setting(containerEl).setName("背景图片").setHeading();
+    new Setting(containerEl).setName(t(lang, "wallpaperHeading")).setHeading();
 
     new Setting(containerEl)
-      .setName("背景来源")
-      .setDesc("不选图片时，插件用自带的彩色背景。选了图片后，玻璃会透出这张图。")
+      .setName(t(lang, "wallpaperSource"))
+      .setDesc(t(lang, "wallpaperSourceDesc"))
       .addDropdown((dropdown) =>
         dropdown
-          .addOption("none", "不使用")
-          .addOption("local", "本地图片")
-          .addOption("url", "图片地址")
-          .addOption("keyword", "Unsplash 关键词")
+          .addOption("none", t(lang, "sourceNone"))
+          .addOption("local", t(lang, "sourceLocal"))
+          .addOption("url", t(lang, "sourceUrl"))
+          .addOption("keyword", t(lang, "sourceKeyword"))
           .setValue(this.plugin.settings.wallpaperSource)
           .onChange(async (value) => {
             this.plugin.settings.wallpaperSource = asSource(value);
@@ -155,17 +193,17 @@ export class RimGlassSettingTab extends PluginSettingTab {
 
     if (this.plugin.settings.wallpaperSource === "local") {
       new Setting(containerEl)
-        .setName("上传本地图片")
-        .setDesc(this.plugin.settings.wallpaperFile ? "已保存一张本地图片。" : "支持 JPG、PNG、WebP，最大 8 MB。")
+        .setName(t(lang, "upload"))
+        .setDesc(this.plugin.settings.wallpaperFile ? t(lang, "uploadSaved") : t(lang, "uploadHint"))
         .addButton((button) =>
-          button.setButtonText("选择图片").onClick(() => this.pickLocalImage()),
+          button.setButtonText(t(lang, "chooseImage")).onClick(() => this.pickLocalImage()),
         );
     }
 
     if (this.plugin.settings.wallpaperSource === "url") {
       new Setting(containerEl)
-        .setName("图片地址")
-        .setDesc("粘贴 https 图片地址，例如 Unsplash 的 images.unsplash.com 链接。填好后按回车。")
+        .setName(t(lang, "imageUrl"))
+        .setDesc(t(lang, "imageUrlDesc"))
         .addText((text) => {
           text
             .setPlaceholder("https://images.unsplash.com/...")
@@ -182,10 +220,10 @@ export class RimGlassSettingTab extends PluginSettingTab {
               return;
             }
             if (!value.startsWith("https://")) {
-              new Notice("请使用 https 图片地址");
+              new Notice(t(this.plugin.settings.language, "noticeHttps"));
               return;
             }
-            this.plugin.settings.wallpaperCredit = "来自图片地址";
+            this.plugin.settings.wallpaperCredit = t(this.plugin.settings.language, "creditUrl");
             await this.plugin.persist();
           };
           text.inputEl.addEventListener("keydown", (event) => {
@@ -201,8 +239,8 @@ export class RimGlassSettingTab extends PluginSettingTab {
 
     if (this.plugin.settings.wallpaperSource === "keyword") {
       new Setting(containerEl)
-        .setName("关键词")
-        .setDesc("例如 nature、space、ocean。输入后按回车，或点右侧按钮，背景会换成这个词下的一张图。")
+        .setName(t(lang, "keyword"))
+        .setDesc(t(lang, "keywordDesc"))
         .addText((text) => {
           text
             .setPlaceholder("space")
@@ -224,8 +262,8 @@ export class RimGlassSettingTab extends PluginSettingTab {
         })
         .addButton((button) =>
           button
-            .setButtonText("换一张")
-            .setTooltip("换一张同关键词的图片")
+            .setButtonText(t(lang, "nextPhoto"))
+            .setTooltip(t(lang, "nextPhotoTip"))
             .onClick(async () => {
               await this.refreshKeyword();
             }),
@@ -233,19 +271,19 @@ export class RimGlassSettingTab extends PluginSettingTab {
         .addExtraButton((button) =>
           button
             .setIcon("refresh-cw")
-            .setTooltip("换一张")
+            .setTooltip(t(lang, "nextPhoto"))
             .onClick(async () => {
               await this.refreshKeyword();
             }),
         );
 
       new Setting(containerEl)
-        .setName("Unsplash Access Key")
-        .setDesc("可选。在 unsplash.com/developers 创建应用后复制 Access Key。只存在本机插件设置里。")
+        .setName(t(lang, "unsplashKey"))
+        .setDesc(t(lang, "unsplashKeyDesc"))
         .addText((text) => {
           text.inputEl.type = "password";
           text
-            .setPlaceholder("可选")
+            .setPlaceholder(t(lang, "optional"))
             .setValue(this.plugin.settings.unsplashKey)
             .onChange(async (value) => {
               this.plugin.settings.unsplashKey = value.trim();
@@ -259,32 +297,33 @@ export class RimGlassSettingTab extends PluginSettingTab {
         });
     }
 
-    if (this.plugin.settings.wallpaperCredit) {
+    const credit = this.plugin.displayCredit();
+    if (credit) {
       containerEl.createEl("p", {
         cls: "rim-glass-settings-lead",
-        text: this.plugin.settings.wallpaperCredit,
+        text: credit,
       });
     }
 
-    this.addSlider(containerEl, "背景透明度", "背景图本身的可见程度。", "wallpaperOpacity", 0.15, 1, 0.01);
-    this.addSlider(containerEl, "背景压暗", "在背景图上叠一层暗色，方便看字。", "wallpaperDim", 0, 0.8, 0.01);
-    this.addSlider(containerEl, "笔记底色", "数值越低，笔记后面的背景图越明显。", "noteOpacity", 0.35, 1, 0.01);
+    this.addSlider(containerEl, t(lang, "wallpaperOpacity"), t(lang, "wallpaperOpacityDesc"), "wallpaperOpacity", 0.15, 1, 0.01);
+    this.addSlider(containerEl, t(lang, "wallpaperDim"), t(lang, "wallpaperDimDesc"), "wallpaperDim", 0, 0.8, 0.01);
+    this.addSlider(containerEl, t(lang, "noteOpacity"), t(lang, "noteOpacityDesc"), "noteOpacity", 0.35, 1, 0.01);
 
     new Setting(containerEl)
-      .setName("恢复默认")
-      .setDesc("把玻璃和背景选项恢复成初始值。已保存的 Unsplash Access Key 会保留。")
+      .setName(t(lang, "reset"))
+      .setDesc(t(lang, "resetDesc"))
       .addButton((button) =>
-        button.setButtonText("恢复默认").onClick(async () => {
-          const key = this.plugin.settings.unsplashKey;
-          this.plugin.settings = { ...DEFAULT_SETTINGS, unsplashKey: key };
+        button.setButtonText(t(lang, "reset")).onClick(async () => {
+          const { unsplashKey, language, appearance } = this.plugin.settings;
+          this.plugin.settings = { ...DEFAULT_SETTINGS, unsplashKey, language, appearance };
           await this.plugin.persist();
           this.display();
         }),
       );
 
     new Setting(containerEl)
-      .setName("跟随系统辅助功能")
-      .setDesc("系统打开“降低透明度”时，改用实色表面。")
+      .setName(t(lang, "followSystem"))
+      .setDesc(t(lang, "followSystemDesc"))
       .addToggle((toggle) =>
         toggle.setValue(this.plugin.settings.followSystem).onChange(async (value) => {
           this.plugin.settings.followSystem = value;
@@ -341,4 +380,9 @@ export class RimGlassSettingTab extends PluginSettingTab {
 function asSource(value: string): RimGlassSettings["wallpaperSource"] {
   if (value === "local" || value === "url" || value === "keyword") return value;
   return "none";
+}
+
+function asAppearance(value: string): AppearanceMode {
+  if (value === "light" || value === "dark") return value;
+  return "system";
 }

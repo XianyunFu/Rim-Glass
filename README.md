@@ -8,7 +8,7 @@ A glass theme plugin for Obsidian on macOS — a backdrop fills the window,
 and sidebars, notes, the command palette and menus become glass panels
 with real refraction along their edges.
 
-![version](https://img.shields.io/badge/version-0.1.3-blue)
+![version](https://img.shields.io/badge/version-0.1.4-blue)
 ![platform](https://img.shields.io/badge/platform-macOS-lightgrey)
 ![obsidian](https://img.shields.io/badge/Obsidian-%E2%89%A51.13.0-purple)
 ![license](https://img.shields.io/badge/license-MIT-green)
@@ -75,6 +75,8 @@ The plugin does not depend on any particular theme. Before submitting to the com
 
 ## 🎛️ Settings
 
+- 🌐 Language: English or 中文
+- 🌗 Appearance: dark, light, or follow the system. Light mode uses a thicker pale glass, a light veil on the backdrop, and a darker rim so text stays readable
 - 🌗 Regular / Crystal modes
 - 🔭 Refraction strength, edge width, blur, dispersion, tint
 - 🪟 Whether to process floating layers
@@ -83,7 +85,7 @@ The plugin does not depend on any particular theme. Before submitting to the com
 - 🖼️ Backdrop image: local upload, image URL, or Unsplash keyword. Press Enter after typing a keyword to fetch; "Next backdrop" or the rotate button swaps in another photo for the same keyword
 - ⌘ Run "Next backdrop" from the command palette
 - 🌫️ Backdrop opacity, backdrop dimming, note background
-- ↩️ Reset to defaults. A saved Unsplash Access Key is kept
+- ↩️ Reset to defaults. Language, appearance, and a saved Unsplash Access Key are kept
 
 When the system enables Reduce Transparency, surfaces return to solid colours.
 
