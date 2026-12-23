@@ -33,6 +33,12 @@ Most glass themes blur what's behind a panel. Rim Glass **bends** it.
 - 🌗 **Light and dark** — glass adapts to both appearances
 - 📝 **Text stays crisp** — refraction lives on panel edges only; your writing is never distorted
 
+![Command palette refraction close-up](assets/command-palette.jpg)
+
+![Command palette in light mode](assets/command-palette-light.jpg)
+
+*The command palette's edge bends the text behind it — with a faint rainbow fringe.*
+
 ---
 
 ## ✨ Where the glass goes
@@ -43,12 +49,6 @@ Most glass themes blur what's behind a panel. Rim Glass **bends** it.
 | 🗂️ Sidebars, ribbon, status bar, title bar | Glass panels with edge refraction |
 | 📝 Note area | Translucent glass; the backdrop shows through |
 | ⌘ Command palette, quick switcher, menus, modals, tooltips | Edge refraction, subtle chromatic dispersion, edge highlights |
-
-![Command palette refraction close-up](assets/command-palette.jpg)
-
-![Command palette in light mode](assets/command-palette-light.jpg)
-
-*The command palette's edge bends the text behind it — with a faint rainbow fringe.*
 
 ### 🖼️ Change the backdrop, change the mood
 
