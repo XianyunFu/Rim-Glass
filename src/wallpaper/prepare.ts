@@ -12,30 +12,35 @@ export async function prepareWallpaper(
   url: string,
   readLocal?: () => Promise<ArrayBuffer | null>,
 ): Promise<PreparedWallpaper> {
-  const bytes = await readImageBytes(url, readLocal);
-  if (!bytes) return { displayUrl: url, objectUrl: "", luminance: null };
-
-  const bitmap = await createImageBitmap(new Blob([bytes]));
   try {
-    const luminance = averageLuminance(bitmap);
-    if (bitmap.width <= MAX_WIDTH) {
-      return { displayUrl: url, objectUrl: "", luminance };
+    const bytes = await readImageBytes(url, readLocal);
+    if (!bytes) return { displayUrl: url, objectUrl: "", luminance: null };
+
+    const bitmap = await createImageBitmap(new Blob([bytes]));
+    try {
+      const luminance = averageLuminance(bitmap);
+      if (bitmap.width <= MAX_WIDTH) {
+        return { displayUrl: url, objectUrl: "", luminance };
+      }
+      const scale = MAX_WIDTH / bitmap.width;
+      const width = MAX_WIDTH;
+      const height = Math.max(1, Math.round(bitmap.height * scale));
+      const canvas = document.createElement("canvas");
+      canvas.width = width;
+      canvas.height = height;
+      const ctx = canvas.getContext("2d");
+      if (!ctx) return { displayUrl: url, objectUrl: "", luminance };
+      ctx.drawImage(bitmap, 0, 0, width, height);
+      const blob = await canvasToBlob(canvas);
+      if (!blob) return { displayUrl: url, objectUrl: "", luminance };
+      const objectUrl = URL.createObjectURL(blob);
+      return { displayUrl: objectUrl, objectUrl, luminance };
+    } finally {
+      bitmap.close();
     }
-    const scale = MAX_WIDTH / bitmap.width;
-    const width = MAX_WIDTH;
-    const height = Math.max(1, Math.round(bitmap.height * scale));
-    const canvas = document.createElement("canvas");
-    canvas.width = width;
-    canvas.height = height;
-    const ctx = canvas.getContext("2d");
-    if (!ctx) return { displayUrl: url, objectUrl: "", luminance };
-    ctx.drawImage(bitmap, 0, 0, width, height);
-    const blob = await canvasToBlob(canvas);
-    if (!blob) return { displayUrl: url, objectUrl: "", luminance };
-    const objectUrl = URL.createObjectURL(blob);
-    return { displayUrl: objectUrl, objectUrl, luminance };
-  } finally {
-    bitmap.close();
+  } catch {
+    // Keep the original address so the backdrop can still load even if downsampling fails.
+    return { displayUrl: url, objectUrl: "", luminance: null };
   }
 }
 

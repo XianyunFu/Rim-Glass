@@ -1,5 +1,5 @@
 import { Notice, Platform, Plugin, requestUrl } from "obsidian";
-import { isHttpImageUrl, isSafeWallpaperUrl, sampleWallpaper } from "./wallpaper/catalog";
+import { cssWallpaperUrl, isHttpImageUrl, isSafeWallpaperUrl, normalizeImageUrl, sampleWallpaper } from "./wallpaper/catalog";
 import { contrastMask } from "./wallpaper/luminance";
 import { prepareWallpaper } from "./wallpaper/prepare";
 import { GlassEngine, type GlassOptics } from "./glass/engine";
@@ -203,7 +203,7 @@ export default class RimGlassPlugin extends Plugin {
       : wallpaper;
     body.classList.toggle("rim-glass-wallpaper", Boolean(display));
     if (display && isSafeWallpaperUrl(display)) {
-      body.style.setProperty("--rim-glass-wallpaper", `url("${display}")`);
+      body.style.setProperty("--rim-glass-wallpaper", cssWallpaperUrl(display));
       const luminance = this.settings.wallpaperLuminanceKey === wallpaper
         ? this.settings.wallpaperLuminance
         : null;
@@ -333,7 +333,7 @@ export default class RimGlassPlugin extends Plugin {
 
   private wallpaperUrl(): string {
     if (this.settings.wallpaperSource === "url" && isHttpImageUrl(this.settings.wallpaperUrl)) {
-      return this.settings.wallpaperUrl;
+      return normalizeImageUrl(this.settings.wallpaperUrl);
     }
     if (
       (this.settings.wallpaperSource === "local" || this.settings.wallpaperSource === "keyword") &&

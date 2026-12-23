@@ -1,6 +1,7 @@
 import { App, Notice, PluginSettingTab, Setting } from "obsidian";
 import type RimGlassPlugin from "./main";
 import { t, type Language } from "./i18n";
+import { isHttpImageUrl, normalizeImageUrl } from "./wallpaper/catalog";
 
 export type GlassVariant = "regular" | "clear";
 export type WallpaperSource = "none" | "local" | "url" | "keyword";
@@ -214,13 +215,13 @@ export class RimGlassSettingTab extends PluginSettingTab {
         .setName(t(lang, "imageUrl"))
         .setDesc(t(lang, "imageUrlDesc"))
         .addText((text) => {
-          let draft = "";
+          const saved = this.plugin.settings.wallpaperSource === "url"
+            ? this.plugin.settings.wallpaperUrl
+            : "";
           text
             .setPlaceholder("")
-            .setValue("")
-            .onChange((value) => {
-              draft = value.trim();
-            });
+            .setValue(saved)
+            .onChange(() => undefined);
           text.inputEl.addEventListener("keydown", (event) => {
             if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "a") {
               event.stopPropagation();
@@ -230,16 +231,16 @@ export class RimGlassSettingTab extends PluginSettingTab {
             if (event.key !== "Enter") return;
             event.preventDefault();
             void (async () => {
+              const draft = normalizeImageUrl(text.inputEl.value);
               if (!draft) return;
-              if (!draft.startsWith("https://")) {
+              if (!isHttpImageUrl(draft)) {
                 new Notice(t(this.plugin.settings.language, "noticeHttps"));
                 return;
               }
               this.plugin.settings.wallpaperUrl = draft;
               this.plugin.settings.wallpaperCredit = t(this.plugin.settings.language, "creditUrl");
+              text.setValue(draft);
               await this.plugin.persist();
-              text.setValue("");
-              draft = "";
             })();
           });
         });

@@ -66,9 +66,15 @@ function hashKeyword(value: string): number {
   return hash;
 }
 
+export function normalizeImageUrl(value: string): string {
+  let trimmed = value.trim().replace(/^<|>$/g, "").replace(/^['"]|['"]$/g, "");
+  if (trimmed.startsWith("//")) trimmed = `https:${trimmed}`;
+  return trimmed;
+}
+
 export function isHttpImageUrl(value: string): boolean {
   try {
-    const url = new URL(value);
+    const url = new URL(normalizeImageUrl(value));
     return url.protocol === "https:";
   } catch {
     return false;
@@ -76,9 +82,14 @@ export function isHttpImageUrl(value: string): boolean {
 }
 
 export function isSafeWallpaperUrl(value: string): boolean {
-  const trimmed = value.trim();
-  if (!trimmed || /["'()\\\s]/.test(trimmed)) return false;
+  const trimmed = normalizeImageUrl(value);
+  if (!trimmed || /["\\\n\r]/.test(trimmed)) return false;
   if (isHttpImageUrl(trimmed)) return true;
   if (trimmed.startsWith("/") && !trimmed.startsWith("//")) return true;
   return /^(app|blob|capacitor):/i.test(trimmed);
+}
+
+export function cssWallpaperUrl(value: string): string {
+  const escaped = normalizeImageUrl(value).replace(/\\/g, "\\\\").replace(/"/g, '\\"');
+  return `url("${escaped}")`;
 }
