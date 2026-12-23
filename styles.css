@@ -69,10 +69,12 @@ body.theme-dark.rim-glass-on .app-container::before {
     linear-gradient(165deg, #121722 0%, #0c1018 100%);
 }
 
-body.rim-glass-wallpaper .app-container::before {
+body.rim-glass-on.rim-glass-wallpaper .app-container::before,
+body.theme-dark.rim-glass-on.rim-glass-wallpaper .app-container::before {
   background-image: var(--rim-glass-wallpaper);
   background-size: cover;
   background-position: center;
+  background-repeat: no-repeat;
 }
 
 body.rim-glass-on .app-container::after {

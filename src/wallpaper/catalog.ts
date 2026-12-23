@@ -19,15 +19,33 @@ const SAMPLES: SamplePhoto[] = [
   { tags: ["desert", "沙漠"], id: "photo-1509316785289-025f5b846b35", credit: "Unsplash 示例：沙漠" },
 ];
 
-export function sampleWallpaper(keyword: string): WallpaperPhoto {
+export function sampleWallpaper(keyword: string, previousUrl = ""): WallpaperPhoto {
   const query = keyword.trim().toLowerCase();
-  const matched = SAMPLES.find((photo) => photo.tags.some((tag) => query.includes(tag)));
-  const photo = matched ?? SAMPLES[hashKeyword(query) % SAMPLES.length]!;
+  const matched = SAMPLES.filter((photo) => photo.tags.some((tag) => query.includes(tag)));
+  const pool = matched.length > 0 ? matched : SAMPLES;
+  const start = hashKeyword(query) % pool.length;
+  let photo = pool[start]!;
+  if (pool.length > 1) {
+    for (let step = 0; step < pool.length; step++) {
+      const candidate = pool[(start + step) % pool.length]!;
+      const url = sampleUrl(candidate.id);
+      if (url !== previousUrl) {
+        photo = candidate;
+        break;
+      }
+    }
+  } else if (sampleUrl(photo.id) === previousUrl) {
+    photo = SAMPLES[(start + 1) % SAMPLES.length]!;
+  }
   return {
-    url: `https://images.unsplash.com/${photo.id}?auto=format&fit=crop&w=1800&q=80`,
+    url: sampleUrl(photo.id),
     credit: photo.credit,
     source: "sample",
   };
+}
+
+function sampleUrl(id: string): string {
+  return `https://images.unsplash.com/${id}?auto=format&fit=crop&w=1800&q=80`;
 }
 
 function hashKeyword(value: string): number {

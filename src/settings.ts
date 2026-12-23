@@ -50,6 +50,7 @@ export const DEFAULT_SETTINGS: RimGlassSettings = {
 
 export class RimGlassSettingTab extends PluginSettingTab {
   plugin: RimGlassPlugin;
+  private appliedKeyword = "";
 
   constructor(app: App, plugin: RimGlassPlugin) {
     super(app, plugin);
@@ -59,6 +60,9 @@ export class RimGlassSettingTab extends PluginSettingTab {
   display(): void {
     const { containerEl } = this;
     containerEl.empty();
+    if (this.plugin.settings.wallpaperUrl) {
+      this.appliedKeyword = this.plugin.settings.wallpaperKeyword.trim();
+    }
 
     containerEl.createEl("p", {
       cls: "rim-glass-settings-lead",
@@ -137,6 +141,12 @@ export class RimGlassSettingTab extends PluginSettingTab {
           .onChange(async (value) => {
             this.plugin.settings.wallpaperSource = asSource(value);
             await this.plugin.persist();
+            if (
+              this.plugin.settings.wallpaperSource === "keyword" &&
+              this.plugin.settings.wallpaperKeyword.trim()
+            ) {
+              await this.plugin.applyKeywordWallpaper();
+            }
             this.display();
           }),
       );
@@ -169,21 +179,41 @@ export class RimGlassSettingTab extends PluginSettingTab {
     if (this.plugin.settings.wallpaperSource === "keyword") {
       new Setting(containerEl)
         .setName("关键词")
-        .setDesc("例如 nature、space、ocean。没有 Access Key 时，会先用内置的 Unsplash 示例图。")
-        .addText((text) =>
+        .setDesc("例如 nature、space、ocean。输入后按回车，或点右侧按钮，背景会换成这个词下的一张图。")
+        .addText((text) => {
           text
-            .setPlaceholder("nature")
+            .setPlaceholder("space")
             .setValue(this.plugin.settings.wallpaperKeyword)
             .onChange(async (value) => {
               this.plugin.settings.wallpaperKeyword = value.trim();
               await this.plugin.saveData(this.plugin.settings);
+            });
+          text.inputEl.addEventListener("keydown", (event) => {
+            if (event.key !== "Enter") return;
+            event.preventDefault();
+            void this.refreshKeyword();
+          });
+          text.inputEl.addEventListener("blur", () => {
+            const keyword = this.plugin.settings.wallpaperKeyword.trim();
+            if (!keyword || keyword === this.appliedKeyword) return;
+            void this.refreshKeyword();
+          });
+        })
+        .addButton((button) =>
+          button
+            .setButtonText("换一张")
+            .setTooltip("换一张同关键词的图片")
+            .onClick(async () => {
+              await this.refreshKeyword();
             }),
         )
-        .addButton((button) =>
-          button.setButtonText("换一张").onClick(async () => {
-            await this.plugin.applyKeywordWallpaper();
-            this.display();
-          }),
+        .addExtraButton((button) =>
+          button
+            .setIcon("refresh-cw")
+            .setTooltip("换一张")
+            .onClick(async () => {
+              await this.refreshKeyword();
+            }),
         );
 
       new Setting(containerEl)
@@ -198,6 +228,11 @@ export class RimGlassSettingTab extends PluginSettingTab {
               this.plugin.settings.unsplashKey = value.trim();
               await this.plugin.saveData(this.plugin.settings);
             });
+          text.inputEl.addEventListener("blur", () => {
+            if (!this.plugin.settings.unsplashKey) return;
+            if (!this.plugin.settings.wallpaperKeyword.trim()) return;
+            void this.refreshKeyword();
+          });
         });
     }
 
@@ -245,6 +280,13 @@ export class RimGlassSettingTab extends PluginSettingTab {
             await this.plugin.persist();
           }),
       );
+  }
+
+  private async refreshKeyword(): Promise<void> {
+    const changed = await this.plugin.applyKeywordWallpaper();
+    if (!changed) return;
+    this.appliedKeyword = this.plugin.settings.wallpaperKeyword.trim();
+    this.display();
   }
 
   private pickLocalImage(): void {

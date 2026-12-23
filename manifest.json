@@ -1,7 +1,7 @@
 {
   "id": "rim-glass",
   "name": "Rim Glass",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "minAppVersion": "1.13.0",
   "description": "Mac 桌面端的玻璃主题：侧栏、笔记区、命令面板和菜单都透出背后的背景，边缘带折射。",
   "author": "XianyunFu",

@@ -52,7 +52,16 @@ export default class RimGlassPlugin extends Plugin {
     media.addEventListener("change", onMedia);
     this.register(() => media.removeEventListener("change", onMedia));
 
-    this.app.workspace.onLayoutReady(() => this.apply());
+    this.app.workspace.onLayoutReady(() => {
+      this.apply();
+      if (
+        this.settings.wallpaperSource === "keyword" &&
+        this.settings.wallpaperKeyword.trim() &&
+        !this.settings.wallpaperUrl
+      ) {
+        void this.applyKeywordWallpaper();
+      }
+    });
   }
 
   onunload(): void {
@@ -101,7 +110,10 @@ export default class RimGlassPlugin extends Plugin {
     body.style.setProperty("--rim-glass-wallpaper-dim", String(this.settings.wallpaperDim));
     const wallpaper = active && !reduce ? this.wallpaperUrl() : "";
     body.classList.toggle("rim-glass-wallpaper", Boolean(wallpaper));
-    if (wallpaper) body.style.setProperty("--rim-glass-wallpaper", `url("${wallpaper}")`);
+    if (wallpaper) {
+      const safe = wallpaper.replace(/\\/g, "\\\\").replace(/"/g, '\\"');
+      body.style.setProperty("--rim-glass-wallpaper", `url("${safe}")`);
+    }
     else body.style.removeProperty("--rim-glass-wallpaper");
   }
 
@@ -133,29 +145,23 @@ export default class RimGlassPlugin extends Plugin {
     await this.persist();
   }
 
-  async applyKeywordWallpaper(): Promise<void> {
+  async applyKeywordWallpaper(): Promise<boolean> {
     const keyword = this.settings.wallpaperKeyword.trim();
     if (!keyword) {
       new Notice("请先输入关键词");
-      return;
+      return false;
     }
 
-    let photo = sampleWallpaper(keyword);
+    let photo = sampleWallpaper(keyword, this.settings.wallpaperUrl);
     if (this.settings.unsplashKey) {
       try {
-        const response = await requestUrl({
-          url: `https://api.unsplash.com/photos/random?query=${encodeURIComponent(keyword)}&orientation=landscape&content_filter=high`,
-          headers: {
-            Authorization: `Client-ID ${this.settings.unsplashKey}`,
-            "Accept-Version": "v1",
-          },
-        });
-        const image = response.json?.urls?.regular || response.json?.urls?.full;
-        if (typeof image === "string") {
-          const name = response.json?.user?.name || "Unsplash";
-          photo = { url: image, credit: `Photo by ${name} on Unsplash`, source: "unsplash" };
+        photo = await this.fetchUnsplashPhoto(keyword);
+      } catch (error) {
+        const status = errorStatus(error);
+        if (status === 401 || status === 403) {
+          new Notice("Unsplash Access Key 无效，背景没有更换");
+          return false;
         }
-      } catch {
         new Notice("Unsplash 暂时没有返回图片，已改用示例图");
       }
     }
@@ -164,7 +170,29 @@ export default class RimGlassPlugin extends Plugin {
     this.settings.wallpaperUrl = photo.url;
     this.settings.wallpaperCredit = photo.credit;
     await this.persist();
-    if (photo.source === "sample") new Notice("当前使用示例图。填入 Unsplash Access Key 后可按关键词实时取图。");
+    if (photo.source === "sample" && !this.settings.unsplashKey) {
+      new Notice("当前使用示例图。填入 Unsplash Access Key 后可按关键词实时取图。");
+    }
+    return true;
+  }
+
+  private async fetchUnsplashPhoto(keyword: string) {
+    let photo = sampleWallpaper(keyword);
+    for (let attempt = 0; attempt < 3; attempt++) {
+      const response = await requestUrl({
+        url: `https://api.unsplash.com/photos/random?query=${encodeURIComponent(keyword)}&orientation=landscape&content_filter=high`,
+        headers: {
+          Authorization: `Client-ID ${this.settings.unsplashKey}`,
+          "Accept-Version": "v1",
+        },
+      });
+      const image = response.json?.urls?.regular || response.json?.urls?.full;
+      if (typeof image !== "string") throw new Error("Unsplash response missing image");
+      const name = response.json?.user?.name || "Unsplash";
+      photo = { url: image, credit: `Photo by ${name} on Unsplash`, source: "unsplash" as const };
+      if (image !== this.settings.wallpaperUrl) return photo;
+    }
+    return photo;
   }
 
   private tintValue(): number {
@@ -267,4 +295,12 @@ export default class RimGlassPlugin extends Plugin {
     doc.body?.style.removeProperty("--rim-glass-wallpaper-opacity");
     doc.body?.style.removeProperty("--rim-glass-wallpaper-dim");
   }
+}
+
+function errorStatus(error: unknown): number {
+  if (typeof error === "object" && error && "status" in error) {
+    const status = (error as { status?: unknown }).status;
+    if (typeof status === "number") return status;
+  }
+  return 0;
 }
