@@ -23,6 +23,18 @@ with real refraction along their edges.
 
 ---
 
+## 💎 Why Rim Glass?
+
+Most glass themes blur what's behind a panel. Rim Glass **bends** it.
+
+- 🔭 **Real edge refraction** — panels act like thick glass: content behind bends at the rim, with a faint rainbow fringe, instead of plain frosted blur
+- 🪟 **A window, not a wallpaper** — type a keyword, get a fresh backdrop from Unsplash. Ocean today, nebula tonight; the scenery is never built in
+- 🎨 **No theme required** — works on top of your current theme; panels are measured live, so any theme works
+- 🌗 **Light and dark** — glass adapts to both appearances
+- 📝 **Text stays crisp** — refraction lives on panel edges only; your writing is never distorted
+
+---
+
 ## ✨ Where the glass goes
 
 | Surface | Effect |
@@ -47,6 +59,12 @@ Each shot below came from typing a different keyword and letting Unsplash pick a
 ![Sunset backdrop](assets/hero-sunset.jpg)
 
 ![Nebula backdrop](assets/hero-nebula.jpg)
+
+![Light mode, sea backdrop](assets/hero-light-sea.jpg)
+
+![Light mode, flower backdrop](assets/hero-light-flower.jpg)
+
+![Command palette in light mode](assets/command-palette-light.jpg)
 
 The plugin does not change window transparency and installs no native modules. To see your desktop through the window, enable macOS's built-in translucent window in Appearance settings. That layer is macOS frosted glass; this plugin adds refraction along panel edges.
 
