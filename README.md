@@ -60,6 +60,10 @@ Backdrops aren't built in. Type a keyword and Unsplash fetches the scenery — o
 
 ![Any backdrop you can name](assets/backdrops.jpg)
 
+![Four moods, one window](assets/showcase-grid.jpg)
+
+*Four moods, one window — same glass, different light.*
+
 The plugin does not change window transparency and installs no native modules. To see your desktop through the window, enable macOS's built-in translucent window in Appearance settings. That layer is macOS frosted glass; this plugin adds refraction along panel edges.
 
 ---
