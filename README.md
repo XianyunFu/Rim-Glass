@@ -34,6 +34,8 @@ Mac 桌面端玻璃主题插件 —— 窗口背后铺上背景，
 | 海洋 | 暖光 |
 | --- | --- |
 | ![海洋背景](assets/hero-ocean.jpg) | ![暖光背景](assets/hero-warm.jpg) |
+| 落日 | 星云 |
+| ![落日背景](assets/hero-sunset.jpg) | ![星云背景](assets/hero-nebula.jpg) |
 
 插件不改窗口是否透明，也不安装原生模块。如果要透出桌面，请在外观设置里打开系统自带的半透明窗口。那一层是 macOS 磨砂，折射由本插件加在面板边缘。
 
