@@ -1,7 +1,7 @@
 import { Notice, Platform, Plugin, requestUrl } from "obsidian";
 import { isHttpImageUrl, sampleWallpaper } from "./wallpaper/catalog";
 import { GlassEngine, type GlassOptics } from "./glass/engine";
-import { LENS_SELECTOR } from "./glass/surfaces";
+import { CHROME_SELECTOR, LENS_SELECTOR } from "./glass/surfaces";
 import {
   prefersReducedTransparency,
   supportsBackdropRefraction,
@@ -235,6 +235,7 @@ export default class RimGlassPlugin extends Plugin {
     const found = new Set<HTMLElement>();
     doc.querySelectorAll<HTMLElement>(LENS_SELECTOR).forEach((el) => {
       if (el.closest(".markdown-source-view, .markdown-preview-view, .cm-editor")) return;
+      if (el.matches(CHROME_SELECTOR) && el.parentElement?.closest(CHROME_SELECTOR)) return;
       found.add(el);
       engine.attach(el);
     });

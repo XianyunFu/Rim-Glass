@@ -43,8 +43,8 @@ export const DEFAULT_SETTINGS: RimGlassSettings = {
   wallpaperFile: "",
   wallpaperCredit: "",
   wallpaperOpacity: 1,
-  wallpaperDim: 0.28,
-  noteOpacity: 0.72,
+  wallpaperDim: 0.12,
+  noteOpacity: 0.58,
   unsplashKey: "",
 };
 
@@ -62,7 +62,7 @@ export class RimGlassSettingTab extends PluginSettingTab {
 
     containerEl.createEl("p", {
       cls: "rim-glass-settings-lead",
-      text: "玻璃只放在悬浮层上：命令面板、菜单、建议列表、弹窗、提示和页面预览。侧栏只做轻染色。笔记正文不加折射，滚动和输入保持原样。",
+      text: "启用后，Obsidian 整窗换成玻璃主题：背后铺上背景，侧栏、标签栏、笔记区和命令面板都变成透出背景的玻璃。笔记文字本身不折射，滚动和输入保持清楚。",
     });
 
     if (!this.plugin.isMac) {
@@ -104,7 +104,7 @@ export class RimGlassSettingTab extends PluginSettingTab {
 
     new Setting(containerEl)
       .setName("悬浮层折射")
-      .setDesc("命令面板、菜单、弹窗和提示。")
+      .setDesc("给侧栏、笔记区、命令面板、菜单和弹窗的边缘加折射。")
       .addToggle((toggle) =>
         toggle.setValue(this.plugin.settings.lenses).onChange(async (value) => {
           this.plugin.settings.lenses = value;
@@ -114,7 +114,7 @@ export class RimGlassSettingTab extends PluginSettingTab {
 
     new Setting(containerEl)
       .setName("侧栏轻染色")
-      .setDesc("左右侧栏、功能栏和状态栏只降低底色，不做折射。")
+      .setDesc("左右侧栏、功能栏和状态栏做成玻璃面板。")
       .addToggle((toggle) =>
         toggle.setValue(this.plugin.settings.panels).onChange(async (value) => {
           this.plugin.settings.panels = value;
@@ -126,7 +126,7 @@ export class RimGlassSettingTab extends PluginSettingTab {
 
     new Setting(containerEl)
       .setName("背景来源")
-      .setDesc("图片铺在工作区后面。命令面板会折射这张图和笔记。")
+      .setDesc("不选图片时，插件用自带的彩色背景。选了图片后，玻璃会透出这张图。")
       .addDropdown((dropdown) =>
         dropdown
           .addOption("none", "不使用")

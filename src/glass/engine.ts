@@ -5,7 +5,7 @@ import {
 } from "./displacement";
 
 const SVG_NS = "http://www.w3.org/2000/svg";
-const MAX_LENSES = 12;
+const MAX_LENSES = 24;
 
 export interface GlassOptics {
   refraction: number;

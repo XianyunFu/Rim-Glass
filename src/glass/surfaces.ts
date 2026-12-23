@@ -1,9 +1,9 @@
 /**
- * Where the glass goes.
+ * Glass surfaces for the workspace theme.
  *
- * Refraction is limited to floating chrome. These surfaces sit above the note,
- * so a bent rim is visible, and they are small enough to stay cheap.
- * The scrolling note, sidebars, and status bar are intentionally absent.
+ * Chrome frames get refraction at the rim. The note stays inside a glass pane
+ * so the wallpaper behind the window is visible, while the text itself is not
+ * passed through the displacement filter.
  */
 export const LENS_SELECTOR = [
   ".prompt",
@@ -12,12 +12,23 @@ export const LENS_SELECTOR = [
   ".suggestion-container",
   ".notice",
   ".popover.hover-popover",
+  ".workspace-ribbon",
+  ".status-bar",
+  ".titlebar",
+  ".workspace-split.mod-left-split",
+  ".workspace-split.mod-right-split",
+  ".workspace-split.mod-root",
+].join(", ");
+
+export const CHROME_SELECTOR = [
+  ".workspace-split.mod-left-split",
+  ".workspace-split.mod-right-split",
+  ".workspace-split.mod-root",
 ].join(", ");
 
 export const PANEL_SELECTOR = [
   ".workspace-split.mod-left-split",
   ".workspace-split.mod-right-split",
-  ".workspace-split.mod-horizontal.mod-left-split",
   ".workspace-ribbon",
   ".status-bar",
 ].join(", ");
