@@ -1,0 +1,9 @@
+{
+  "id": "rim-glass",
+  "name": "Rim Glass",
+  "version": "0.1.0",
+  "minAppVersion": "1.13.0",
+  "description": "Mac 桌面端的液态玻璃：命令面板、菜单和弹窗会折射背后的内容。笔记正文保持稳定。",
+  "author": "XianyunFu",
+  "isDesktopOnly": true
+}

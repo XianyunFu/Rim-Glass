@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Rim Glass 预览</title>
+    <link rel="stylesheet" href="./preview.css" />
+  </head>
+  <body>
+    <div class="app">
+      <header class="topbar">
+        <div>
+          <p class="eyebrow">Rim Glass</p>
+          <h1>悬浮层折射预览</h1>
+        </div>
+        <p class="lede">
+          这是插件同一套透镜。命令面板压在笔记上时，边缘应把标题、色块和网格掰弯。侧栏和正文本身不折射。
+        </p>
+      </header>
+
+      <div class="stage" id="stage">
+        <aside class="sidebar">
+          <p class="side-label">笔记</p>
+          <button class="file is-active" type="button">潮汐记录</button>
+          <button class="file" type="button">玻璃实验</button>
+          <button class="file" type="button">Mac 安装说明</button>
+          <button class="file" type="button">待读论文</button>
+        </aside>
+
+        <article class="note" id="note">
+          <p class="kicker">阅读视图 · 不加折射</p>
+          <h2>潮汐把码头的字冲弯之前</h2>
+          <p>
+            这块正文保持平直。真正的玻璃只出现在浮在上面的命令面板和菜单上。如果这里的标题也被整体糊掉，那就还是毛玻璃。
+          </p>
+          <div class="swatches" aria-hidden="true">
+            <span></span><span></span><span></span><span></span><span></span>
+          </div>
+          <div class="stripe" aria-hidden="true"></div>
+          <div class="grid" aria-hidden="true"></div>
+          <p class="measure">ABCDEFGHIJKLMNOPQRSTUVWXYZ 0123456789</p>
+          <p class="measure">边缘对照：直线穿过面板时，应在圆角附近折一下。</p>
+        </article>
+      </div>
+
+      <section class="prompt" id="palette" hidden>
+        <div class="prompt-input">打开命令…</div>
+        <button class="prompt-item is-selected" type="button">切换阅读视图</button>
+        <button class="prompt-item" type="button">打开今天的日记</button>
+        <button class="prompt-item" type="button">插入模板</button>
+        <button class="prompt-item" type="button">Rim Glass：开关玻璃</button>
+      </section>
+
+      <section class="menu" id="menu" hidden>
+        <button type="button">在新标签页打开</button>
+        <button type="button">复制链接</button>
+        <button type="button">移到文件夹…</button>
+      </section>
+    </div>
+
+    <aside class="controls">
+      <h2>对照</h2>
+      <label><input type="checkbox" id="lens-on" checked /> 液态折射</label>
+      <label><input type="checkbox" id="palette-on" checked /> 显示命令面板</label>
+      <label><input type="checkbox" id="menu-on" /> 显示菜单</label>
+      <label>折射 <input type="range" id="refraction" min="0" max="40" value="32" /></label>
+      <label>模糊 <input type="range" id="blur" min="0" max="24" value="3" /></label>
+      <p id="status">正在准备透镜…</p>
+    </aside>
+
+    <script type="module" src="./preview.ts"></script>
+  </body>
+</html>

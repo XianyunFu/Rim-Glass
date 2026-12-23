@@ -1,0 +1,26 @@
+{
+  "name": "rim-glass",
+  "version": "0.1.0",
+  "description": "Mac-first Obsidian plugin that refracts floating surfaces like liquid glass.",
+  "main": "main.js",
+  "type": "module",
+  "scripts": {
+    "dev": "node esbuild.config.mjs",
+    "build": "tsc --noEmit --skipLibCheck && node esbuild.config.mjs production && vite build",
+    "preview": "vite --host 127.0.0.1 --port 43173",
+    "check:lens": "node scripts/check-lens.mjs"
+  },
+  "keywords": [
+    "obsidian",
+    "obsidian-plugin",
+    "liquid-glass"
+  ],
+  "license": "MIT",
+  "devDependencies": {
+    "@types/node": "^22.15.17",
+    "esbuild": "0.25.5",
+    "obsidian": "latest",
+    "typescript": "^5.8.3",
+    "vite": "^7.1.5"
+  }
+}
