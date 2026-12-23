@@ -58,8 +58,6 @@ Each shot below came from typing a different keyword and letting Unsplash pick a
 
 ![Dark mode, same sakura backdrop](assets/hero-dark-sakura.jpg)
 
-![Dark mode, deep blue backdrop](assets/hero-dark-blue.jpg)
-
 ![Dark mode, mountain dusk backdrop](assets/hero-dark-mountain.jpg)
 
 The plugin does not change window transparency and installs no native modules. To see your desktop through the window, enable macOS's built-in translucent window in Appearance settings. That layer is macOS frosted glass; this plugin adds refraction along panel edges.
