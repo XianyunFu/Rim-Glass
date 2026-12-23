@@ -1,4 +1,4 @@
-import { App, PluginSettingTab, Setting } from "obsidian";
+import { App, Notice, PluginSettingTab, Setting } from "obsidian";
 import type RimGlassPlugin from "./main";
 
 export type GlassVariant = "regular" | "clear";
@@ -75,6 +75,8 @@ export class RimGlassSettingTab extends PluginSettingTab {
         text: "当前系统不是 macOS。这一版只在 Mac 桌面端启用效果。",
       });
     }
+
+    new Setting(containerEl).setName("玻璃").setHeading();
 
     new Setting(containerEl)
       .setName("启用 Rim Glass")
@@ -163,17 +165,38 @@ export class RimGlassSettingTab extends PluginSettingTab {
     if (this.plugin.settings.wallpaperSource === "url") {
       new Setting(containerEl)
         .setName("图片地址")
-        .setDesc("粘贴 https 图片地址，例如 Unsplash 的 images.unsplash.com 链接。")
-        .addText((text) =>
+        .setDesc("粘贴 https 图片地址，例如 Unsplash 的 images.unsplash.com 链接。填好后按回车。")
+        .addText((text) => {
           text
             .setPlaceholder("https://images.unsplash.com/...")
             .setValue(this.plugin.settings.wallpaperUrl)
             .onChange(async (value) => {
               this.plugin.settings.wallpaperUrl = value.trim();
               this.plugin.settings.wallpaperCredit = "";
+              await this.plugin.saveData(this.plugin.settings);
+            });
+          const applyUrl = async () => {
+            const value = this.plugin.settings.wallpaperUrl.trim();
+            if (!value) {
               await this.plugin.persist();
-            }),
-        );
+              return;
+            }
+            if (!value.startsWith("https://")) {
+              new Notice("请使用 https 图片地址");
+              return;
+            }
+            this.plugin.settings.wallpaperCredit = "来自图片地址";
+            await this.plugin.persist();
+          };
+          text.inputEl.addEventListener("keydown", (event) => {
+            if (event.key !== "Enter") return;
+            event.preventDefault();
+            void applyUrl();
+          });
+          text.inputEl.addEventListener("blur", () => {
+            void applyUrl();
+          });
+        });
     }
 
     if (this.plugin.settings.wallpaperSource === "keyword") {
@@ -246,6 +269,18 @@ export class RimGlassSettingTab extends PluginSettingTab {
     this.addSlider(containerEl, "背景透明度", "背景图本身的可见程度。", "wallpaperOpacity", 0.15, 1, 0.01);
     this.addSlider(containerEl, "背景压暗", "在背景图上叠一层暗色，方便看字。", "wallpaperDim", 0, 0.8, 0.01);
     this.addSlider(containerEl, "笔记底色", "数值越低，笔记后面的背景图越明显。", "noteOpacity", 0.35, 1, 0.01);
+
+    new Setting(containerEl)
+      .setName("恢复默认")
+      .setDesc("把玻璃和背景选项恢复成初始值。已保存的 Unsplash Access Key 会保留。")
+      .addButton((button) =>
+        button.setButtonText("恢复默认").onClick(async () => {
+          const key = this.plugin.settings.unsplashKey;
+          this.plugin.settings = { ...DEFAULT_SETTINGS, unsplashKey: key };
+          await this.plugin.persist();
+          this.display();
+        }),
+      );
 
     new Setting(containerEl)
       .setName("跟随系统辅助功能")

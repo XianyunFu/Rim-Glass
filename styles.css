@@ -168,6 +168,11 @@ body.rim-glass-lenses .rim-glass-frost {
   border-color: var(--rim-glass-stroke);
 }
 
+body.rim-glass-lenses .rim-glass-lens {
+  backdrop-filter: var(--rim-glass-filter);
+  -webkit-backdrop-filter: var(--rim-glass-filter);
+}
+
 body.rim-glass-lenses .workspace-split.mod-root.rim-glass-lens,
 body.rim-glass-lenses .workspace-split.mod-root.rim-glass-frost {
   background-color: var(--rim-glass-note) !important;

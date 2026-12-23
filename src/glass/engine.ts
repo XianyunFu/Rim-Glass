@@ -145,8 +145,7 @@ export class GlassEngine {
   detach(el: HTMLElement): void {
     const record = this.lenses.get(el);
     el.classList.remove("rim-glass-lens", "rim-glass-frost");
-    el.style.removeProperty("backdrop-filter");
-    el.style.removeProperty("-webkit-backdrop-filter");
+    el.style.removeProperty("--rim-glass-filter");
     delete el.dataset.rimGlass;
     if (!record) return;
     record.observer.disconnect();
@@ -198,8 +197,7 @@ export class GlassEngine {
     const filter = this.refract
       ? `url(#${record.id}) blur(${blur}px) saturate(${saturate})`
       : `blur(${Math.max(blur, 16)}px) saturate(${saturate})`;
-    el.style.backdropFilter = filter;
-    el.style.setProperty("-webkit-backdrop-filter", filter);
+    el.style.setProperty("--rim-glass-filter", filter);
     el.style.setProperty("--rim-glass-tint", String(this.optics.tint));
   }
 }

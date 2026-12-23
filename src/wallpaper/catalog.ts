@@ -57,8 +57,16 @@ function hashKeyword(value: string): number {
 export function isHttpImageUrl(value: string): boolean {
   try {
     const url = new URL(value);
-    return url.protocol === "https:" || url.protocol === "http:";
+    return url.protocol === "https:";
   } catch {
     return false;
   }
+}
+
+export function isSafeWallpaperUrl(value: string): boolean {
+  const trimmed = value.trim();
+  if (!trimmed || /["'()\\\s]/.test(trimmed)) return false;
+  if (isHttpImageUrl(trimmed)) return true;
+  if (trimmed.startsWith("/") && !trimmed.startsWith("//")) return true;
+  return /^(app|blob|capacitor):/i.test(trimmed);
 }

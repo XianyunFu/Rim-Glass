@@ -1,5 +1,5 @@
 import { Notice, Platform, Plugin, requestUrl } from "obsidian";
-import { isHttpImageUrl, sampleWallpaper } from "./wallpaper/catalog";
+import { isHttpImageUrl, isSafeWallpaperUrl, sampleWallpaper } from "./wallpaper/catalog";
 import { GlassEngine, type GlassOptics } from "./glass/engine";
 import { CHROME_SELECTOR, LENS_SELECTOR } from "./glass/surfaces";
 import {
@@ -17,20 +17,35 @@ export default class RimGlassPlugin extends Plugin {
   readonly isMac = Platform.isMacOS;
   private engines = new Map<Document, GlassEngine>();
   private observers = new Map<Document, MutationObserver>();
+  private painted = new Set<Document>();
   private scanTimer = 0;
   private opticsKey = "";
+  private wallpaperRequest = 0;
+  private fetchingWallpaper = false;
 
   async onload(): Promise<void> {
     await this.loadSettings();
     this.addSettingTab(new RimGlassSettingTab(this.app, this));
 
     this.addCommand({
-      id: "toggle-rim-glass",
-      name: "开关 Rim Glass",
+      id: "toggle",
+      name: "开关玻璃主题",
       callback: async () => {
         this.settings.enabled = !this.settings.enabled;
         await this.persist();
-        new Notice(this.settings.enabled ? "Rim Glass 已打开" : "Rim Glass 已关闭");
+        new Notice(this.settings.enabled ? "玻璃主题已打开" : "玻璃主题已关闭");
+      },
+    });
+
+    this.addCommand({
+      id: "next-wallpaper",
+      name: "换一张背景",
+      callback: async () => {
+        if (this.settings.wallpaperSource !== "keyword") {
+          new Notice("先把背景来源设为 Unsplash 关键词");
+          return;
+        }
+        await this.applyKeywordWallpaper();
       },
     });
 
@@ -97,6 +112,7 @@ export default class RimGlassPlugin extends Plugin {
   private paintDocument(doc: Document, active: boolean): void {
     const body = doc.body;
     if (!body) return;
+    this.painted.add(doc);
     const reduce =
       this.settings.followSystem && prefersReducedTransparency();
     body.classList.toggle("rim-glass-on", active && !reduce);
@@ -110,9 +126,8 @@ export default class RimGlassPlugin extends Plugin {
     body.style.setProperty("--rim-glass-wallpaper-dim", String(this.settings.wallpaperDim));
     const wallpaper = active && !reduce ? this.wallpaperUrl() : "";
     body.classList.toggle("rim-glass-wallpaper", Boolean(wallpaper));
-    if (wallpaper) {
-      const safe = wallpaper.replace(/\\/g, "\\\\").replace(/"/g, '\\"');
-      body.style.setProperty("--rim-glass-wallpaper", `url("${safe}")`);
+    if (wallpaper && isSafeWallpaperUrl(wallpaper)) {
+      body.style.setProperty("--rim-glass-wallpaper", `url("${wallpaper}")`);
     }
     else body.style.removeProperty("--rim-glass-wallpaper");
   }
@@ -123,7 +138,7 @@ export default class RimGlassPlugin extends Plugin {
     }
     if (
       (this.settings.wallpaperSource === "local" || this.settings.wallpaperSource === "keyword") &&
-      this.settings.wallpaperUrl
+      isSafeWallpaperUrl(this.settings.wallpaperUrl)
     ) {
       return this.settings.wallpaperUrl;
     }
@@ -133,6 +148,10 @@ export default class RimGlassPlugin extends Plugin {
   async saveLocalWallpaper(file: File): Promise<void> {
     if (file.size > 8 * 1024 * 1024) {
       new Notice("图片超过 8 MB");
+      return;
+    }
+    if (file.type !== "image/jpeg" && file.type !== "image/png" && file.type !== "image/webp") {
+      new Notice("只支持 JPG、PNG 或 WebP");
       return;
     }
     const ext = file.type === "image/png" ? "png" : file.type === "image/webp" ? "webp" : "jpg";
@@ -151,20 +170,31 @@ export default class RimGlassPlugin extends Plugin {
       new Notice("请先输入关键词");
       return false;
     }
+    if (this.fetchingWallpaper) return false;
+
+    const ticket = ++this.wallpaperRequest;
+    this.fetchingWallpaper = true;
+    new Notice("正在取图");
 
     let photo = sampleWallpaper(keyword, this.settings.wallpaperUrl);
-    if (this.settings.unsplashKey) {
-      try {
-        photo = await this.fetchUnsplashPhoto(keyword);
-      } catch (error) {
-        const status = errorStatus(error);
-        if (status === 401 || status === 403) {
-          new Notice("Unsplash Access Key 无效，背景没有更换");
-          return false;
+    try {
+      if (this.settings.unsplashKey) {
+        try {
+          photo = await this.fetchUnsplashPhoto(keyword);
+        } catch (error) {
+          const status = errorStatus(error);
+          if (status === 401 || status === 403) {
+            new Notice("Unsplash Access Key 无效，背景没有更换");
+            return false;
+          }
+          new Notice("Unsplash 暂时没有返回图片，已改用示例图");
         }
-        new Notice("Unsplash 暂时没有返回图片，已改用示例图");
       }
+    } finally {
+      this.fetchingWallpaper = false;
     }
+
+    if (ticket !== this.wallpaperRequest) return false;
 
     this.settings.wallpaperSource = "keyword";
     this.settings.wallpaperUrl = photo.url;
@@ -190,6 +220,16 @@ export default class RimGlassPlugin extends Plugin {
       if (typeof image !== "string") throw new Error("Unsplash response missing image");
       const name = response.json?.user?.name || "Unsplash";
       photo = { url: image, credit: `Photo by ${name} on Unsplash`, source: "unsplash" as const };
+      const download = response.json?.links?.download_location;
+      if (typeof download === "string" && download.startsWith("https://api.unsplash.com/")) {
+        void requestUrl({
+          url: download,
+          headers: {
+            Authorization: `Client-ID ${this.settings.unsplashKey}`,
+            "Accept-Version": "v1",
+          },
+        }).catch(() => undefined);
+      }
       if (image !== this.settings.wallpaperUrl) return photo;
     }
     return photo;
@@ -277,10 +317,13 @@ export default class RimGlassPlugin extends Plugin {
     this.observers.clear();
     for (const engine of this.engines.values()) engine.destroy();
     this.engines.clear();
+    for (const doc of this.painted) this.clearBodyClasses(doc);
+    this.painted.clear();
     this.clearBodyClasses(document);
   }
 
   private clearBodyClasses(doc: Document): void {
+    this.painted.delete(doc);
     doc.body?.classList.remove(
       "rim-glass-on",
       "rim-glass-panels",

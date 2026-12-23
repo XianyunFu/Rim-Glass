@@ -17,7 +17,7 @@ export async function wallpaperFromKeyword(keyword: string): Promise<WallpaperPh
 
 export function wallpaperFromUrl(value: string): WallpaperPhoto {
   const url = value.trim();
-  if (!isHttpImageUrl(url)) throw new Error("请输入 http 或 https 图片地址");
+  if (!isHttpImageUrl(url)) throw new Error("请输入 https 图片地址");
   return { url, credit: "来自图片地址", source: "unsplash" };
 }
 
