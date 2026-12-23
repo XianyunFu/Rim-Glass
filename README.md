@@ -56,17 +56,15 @@ One backdrop, two moods — switch anytime. The glass adapts: clearer in light m
 
 ### 🖼️ Change the backdrop, change the mood
 
-Each shot below came from typing a different keyword and letting Unsplash pick a photo — backdrops aren't built in. Type a word, get a picture.
+Backdrops aren't built in. Type a keyword and Unsplash fetches the scenery — ocean today, nebula tonight — or bring your own photo from your library. Every shot below came from typing a different word.
 
-![Dark mode, deep blue backdrop](assets/hero-dark-blue.jpg)
+![Any backdrop you can name](assets/backdrops.jpg)
 
 ![Dark mode, mountain dusk backdrop](assets/hero-dark-mountain.jpg)
 
 ![Nebula backdrop](assets/hero-nebula-clean.jpg)
 
 ![Ocean backdrop](assets/hero-ocean-clean.jpg)
-
-![Aurora backdrop](assets/hero-aurora.jpg)
 
 ![Meadow backdrop](assets/hero-meadow.jpg)
 

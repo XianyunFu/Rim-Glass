@@ -55,15 +55,15 @@ Mac 桌面端玻璃主题插件 —— 窗口背后铺上背景，
 
 ### 🖼️ 换一张背景，换一种心情
 
-下面每张图，都是输入一个关键词、让 Unsplash 随机取的——背景不是内置的。打一个词，换一幅画。
+背景不是内置的。输入一个关键词，Unsplash 就把风景取来——今天海洋，今晚星云——也可以用你自己图库里的照片。下面每张图，都是打一个词换来的。
+
+![任何你能说出名字的背景](assets/backdrops.jpg)
 
 ![深色模式，山峦黄昏背景](assets/hero-dark-mountain.jpg)
 
 ![星云背景](assets/hero-nebula-clean.jpg)
 
 ![海洋背景](assets/hero-ocean-clean.jpg)
-
-![极光背景](assets/hero-aurora.jpg)
 
 ![草原背景](assets/hero-meadow.jpg)
 
