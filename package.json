@@ -1,6 +1,6 @@
 {
   "name": "rim-glass",
-  "version": "0.1.4",
+  "version": "0.1.5",
   "description": "Mac-first Obsidian plugin that refracts floating surfaces like liquid glass.",
   "main": "main.js",
   "type": "module",

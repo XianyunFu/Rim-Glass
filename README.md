@@ -8,7 +8,7 @@ A glass theme plugin for Obsidian on macOS — a backdrop fills the window,
 and sidebars, notes, the command palette and menus become glass panels
 with real refraction along their edges.
 
-![version](https://img.shields.io/badge/version-0.1.4-blue)
+![version](https://img.shields.io/badge/version-0.1.5-blue)
 ![platform](https://img.shields.io/badge/platform-macOS-lightgrey)
 ![obsidian](https://img.shields.io/badge/Obsidian-%E2%89%A51.13.0-purple)
 ![license](https://img.shields.io/badge/license-MIT-green)
@@ -116,6 +116,7 @@ The plugin **collects no usage data** and has no account system.
 It only goes online when you choose a backdrop image:
 
 - 🔑 With an Unsplash Access Key, keyword search talks to `api.unsplash.com` to find photos and register the view. The Access Key lives only in your local plugin settings and is never sent anywhere else.
+- ⏳ Unsplash Demo (free) allows 50 requests per hour. If you go over, it resets automatically the next hour. Apply for Production to raise the limit. A failed request keeps the current backdrop.
 - 🚫 Without an Access Key, keywords fall back to built-in sample images; nothing is searched on Unsplash.
 - 🌐 Sample images, image URLs you paste, and photos returned by Unsplash load from their respective image hosts.
 

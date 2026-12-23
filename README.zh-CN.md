@@ -7,7 +7,7 @@
 Mac 桌面端玻璃主题插件 —— 窗口背后铺上背景，
 侧栏、笔记区、命令面板和菜单变成透出背景的玻璃，边缘带真实折射。
 
-![version](https://img.shields.io/badge/version-0.1.4-blue)
+![version](https://img.shields.io/badge/version-0.1.5-blue)
 ![platform](https://img.shields.io/badge/platform-macOS-lightgrey)
 ![obsidian](https://img.shields.io/badge/Obsidian-%E2%89%A51.13.0-purple)
 ![license](https://img.shields.io/badge/license-MIT-green)
@@ -115,6 +115,7 @@ Mac 桌面端玻璃主题插件 —— 窗口背后铺上背景，
 只有在你选择背景图时才会联网：
 
 - 🔑 填写了 Unsplash Access Key 并按关键词取图时，插件访问 `api.unsplash.com`，用来搜索图片并登记这次展示。Access Key 只存在本机的插件设置里，不会发到其他服务器。
+- ⏳ Unsplash 免费档（Demo）每小时 50 次请求，超额后等下一小时自动恢复；申请 Production 档可提高额度。请求失败时会保留当前背景。
 - 🚫 没有 Access Key 时，关键词改用内置示例图，不向 Unsplash 搜索。
 - 🌐 示例图、你粘贴的图片地址，以及 Unsplash 返回的图片，会从对应的图片网站加载。
 

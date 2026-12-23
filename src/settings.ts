@@ -295,6 +295,17 @@ export class RimGlassSettingTab extends PluginSettingTab {
             void this.refreshKeyword();
           });
         });
+
+      containerEl.createEl("p", {
+        cls: "rim-glass-settings-lead",
+        text: t(lang, "unsplashQuota"),
+      });
+      if (this.plugin.wallpaperError) {
+        containerEl.createEl("p", {
+          cls: "rim-glass-settings-lead",
+          text: this.plugin.wallpaperError,
+        });
+      }
     }
 
     const credit = this.plugin.displayCredit();
@@ -358,8 +369,7 @@ export class RimGlassSettingTab extends PluginSettingTab {
 
   private async refreshKeyword(): Promise<void> {
     const changed = await this.plugin.applyKeywordWallpaper();
-    if (!changed) return;
-    this.appliedKeyword = this.plugin.settings.wallpaperKeyword.trim();
+    if (changed) this.appliedKeyword = this.plugin.settings.wallpaperKeyword.trim();
     this.display();
   }
 

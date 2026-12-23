@@ -32,6 +32,7 @@ export default class RimGlassPlugin extends Plugin {
   private opticsKey = "";
   private wallpaperRequest = 0;
   private fetchingWallpaper = false;
+  wallpaperError = "";
   private applyingScheme = false;
   private savedThemeConfig: string | null = null;
 
@@ -303,11 +304,10 @@ export default class RimGlassPlugin extends Plugin {
           photo = await this.fetchUnsplashPhoto(keyword);
         } catch (error) {
           const status = errorStatus(error);
-          if (status === 401 || status === 403) {
-            new Notice(this.text("noticeBadKey"));
-            return false;
-          }
-          new Notice(this.text("noticeUnsplashFallback"));
+          if (status === 403) this.wallpaperError = this.text("noticeQuota");
+          else if (status === 401) this.wallpaperError = this.text("noticeBadKey");
+          else this.wallpaperError = this.text("noticeUnsplashFallback");
+          return false;
         }
       }
     } finally {
@@ -316,6 +316,7 @@ export default class RimGlassPlugin extends Plugin {
 
     if (ticket !== this.wallpaperRequest) return false;
 
+    this.wallpaperError = "";
     this.settings.wallpaperSource = "keyword";
     this.settings.wallpaperUrl = photo.url;
     this.settings.wallpaperCredit = photo.credit;
