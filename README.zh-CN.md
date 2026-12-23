@@ -151,6 +151,12 @@ npm run dev
 
 ---
 
+## 🙏 致谢
+
+折射引擎为独立实现（圆角矩形距离场 → 位移图 → SVG `feDisplacementMap`）。开发期间，[Tahoe Glass](https://github.com/krishnanefx/obsidian-tahoe-glass) 与 [samasante/liquid-glass](https://github.com/samasante/liquid-glass) 证明了在 Obsidian 里做真折射可行，感谢这两个项目。背景图片来自 [Unsplash](https://unsplash.com)。
+
+---
+
 <div align="center">
 
 ## 📄 许可

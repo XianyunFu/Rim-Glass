@@ -152,6 +152,12 @@ Put build output in a test vault's plugin folder; don't edit the files your main
 
 ---
 
+## 🙏 Credits
+
+The refraction engine is an original implementation (rounded-rectangle distance field → displacement map → SVG `feDisplacementMap`). During development, [Tahoe Glass](https://github.com/krishnanefx/obsidian-tahoe-glass) and [samasante/liquid-glass](https://github.com/samasante/liquid-glass) showed that real refraction in Obsidian is feasible — thanks to both projects. Backdrop photos come from [Unsplash](https://unsplash.com).
+
+---
+
 <div align="center">
 
 ## 📄 License
