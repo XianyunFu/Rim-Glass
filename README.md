@@ -8,7 +8,7 @@ A glass theme plugin for Obsidian on macOS — a backdrop fills the window,
 and sidebars, notes, the command palette and menus become glass panels
 with real refraction along their edges.
 
-![version](https://img.shields.io/badge/version-0.1.9-blue)
+![version](https://img.shields.io/badge/version-0.1.8-blue)
 ![platform](https://img.shields.io/badge/platform-macOS-lightgrey)
 ![obsidian](https://img.shields.io/badge/Obsidian-%E2%89%A51.13.0-purple)
 ![license](https://img.shields.io/badge/license-MIT-green)
@@ -53,10 +53,6 @@ Most glass themes blur what's behind a panel. Rim Glass **bends** it.
 ### 🌗 Light and dark, same window
 
 One backdrop, two moods — switch anytime. The glass adapts: clearer in light mode, deeper in dark.
-
-![Light mode, sakura backdrop](assets/hero-light-sakura.jpg)
-
-![Dark mode, same sakura backdrop](assets/hero-dark-sakura.jpg)
 
 ### 🖼️ Change the backdrop, change the mood
 
