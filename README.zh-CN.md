@@ -35,11 +35,13 @@ Mac 桌面端玻璃主题插件 —— 窗口背后铺上背景，
 
 下面几张都是输入不同关键词、从 Unsplash 随机取图截的 —— 背景不是内置固定的，你输入什么词，就来什么图。
 
-| 海洋 | 暖光 |
-| --- | --- |
-| ![海洋背景](assets/hero-ocean.jpg) | ![暖光背景](assets/hero-warm.jpg) |
-| 落日 | 星云 |
-| ![落日背景](assets/hero-sunset.jpg) | ![星云背景](assets/hero-nebula.jpg) |
+![海洋背景](assets/hero-ocean.jpg)
+
+![暖光背景](assets/hero-warm.jpg)
+
+![落日背景](assets/hero-sunset.jpg)
+
+![星云背景](assets/hero-nebula.jpg)
 
 ![命令面板折射特写](assets/command-palette.jpg)
 

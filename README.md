@@ -40,11 +40,13 @@ with real refraction along their edges.
 
 Each shot below came from typing a different keyword and letting Unsplash pick a photo — backdrops aren't built in. Type a word, get a picture.
 
-| Ocean | Warm light |
-| --- | --- |
-| ![Ocean backdrop](assets/hero-ocean.jpg) | ![Warm backdrop](assets/hero-warm.jpg) |
-| Sunset | Nebula |
-| ![Sunset backdrop](assets/hero-sunset.jpg) | ![Nebula backdrop](assets/hero-nebula.jpg) |
+![Ocean backdrop](assets/hero-ocean.jpg)
+
+![Warm backdrop](assets/hero-warm.jpg)
+
+![Sunset backdrop](assets/hero-sunset.jpg)
+
+![Nebula backdrop](assets/hero-nebula.jpg)
 
 The plugin does not change window transparency and installs no native modules. To see your desktop through the window, enable macOS's built-in translucent window in Appearance settings. That layer is macOS frosted glass; this plugin adds refraction along panel edges.
 
