@@ -14,7 +14,7 @@ Mac 桌面端玻璃主题插件 —— 窗口背后铺上背景，
 
 **简体中文** · [English](README.md)
 
-![Rim Glass 预览](assets/hero-dark-blue.jpg)
+![Rim Glass — 真折射玻璃](assets/showcase.jpg)
 
 </div>
 

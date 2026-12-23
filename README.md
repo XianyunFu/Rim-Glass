@@ -15,7 +15,7 @@ with real refraction along their edges.
 
 [简体中文](README.zh-CN.md) · **English**
 
-![Rim Glass preview](assets/hero-dark-blue.jpg)
+![Rim Glass — real edge refraction for Obsidian](assets/showcase.jpg)
 
 </div>
 
