@@ -361,12 +361,15 @@ export default class RimGlassPlugin extends Plugin {
       ? Math.min(this.settings.tint, 0.28)
       : this.settings.tint;
     if (!light) return base;
-    return Math.max(0.16, base * 0.62);
+    const transparency = Math.min(0.92, Math.max(0.55, this.settings.lightTransparency));
+    const fill = 1 - transparency;
+    if (this.settings.variant === "clear") return Math.max(0.1, fill * 0.75);
+    return fill;
   }
 
   private noteOpacity(light: boolean): number {
     if (!light) return this.settings.noteOpacity;
-    return Math.max(0.28, this.settings.noteOpacity * 0.78);
+    return Math.min(0.72, this.tintValue(true) + 0.16);
   }
 
   private optics(): GlassOptics {
@@ -374,7 +377,7 @@ export default class RimGlassPlugin extends Plugin {
     const light = this.resolvedScheme() === "light";
     return {
       refraction: light ? Math.min(40, this.settings.refraction + 12) : this.settings.refraction,
-      bevel: light ? Math.min(36, this.settings.bevel + 10) : this.settings.bevel,
+      bevel: light ? Math.min(36, this.settings.bevel + 16) : this.settings.bevel,
       blur: clear ? Math.min(this.settings.blur, 6) : this.settings.blur,
       dispersion: light ? this.settings.dispersion * 0.45 : this.settings.dispersion,
       saturate: light ? (clear ? 1.12 : 1.06) : clear ? 1.35 : 1.2,

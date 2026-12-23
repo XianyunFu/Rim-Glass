@@ -16,6 +16,7 @@ export interface RimGlassSettings {
   blur: number;
   dispersion: number;
   tint: number;
+  lightTransparency: number;
   panels: boolean;
   lenses: boolean;
   followSystem: boolean;
@@ -40,6 +41,7 @@ export const DEFAULT_SETTINGS: RimGlassSettings = {
   blur: 6,
   dispersion: 0.55,
   tint: 0.42,
+  lightTransparency: 0.82,
   panels: true,
   lenses: true,
   followSystem: true,
@@ -145,6 +147,7 @@ export class RimGlassSettingTab extends PluginSettingTab {
     this.addSlider(containerEl, t(lang, "blur"), t(lang, "blurDesc"), "blur", 0, 24, 1);
     this.addSlider(containerEl, t(lang, "dispersion"), t(lang, "dispersionDesc"), "dispersion", 0, 1, 0.05);
     this.addSlider(containerEl, t(lang, "tint"), t(lang, "tintDesc"), "tint", 0.1, 0.8, 0.02);
+    this.addSlider(containerEl, t(lang, "lightTransparency"), t(lang, "lightTransparencyDesc"), "lightTransparency", 0.55, 0.92, 0.01);
 
     new Setting(containerEl)
       .setName(t(lang, "lenses"))
@@ -347,7 +350,7 @@ export class RimGlassSettingTab extends PluginSettingTab {
     containerEl: HTMLElement,
     name: string,
     desc: string,
-    key: "refraction" | "bevel" | "blur" | "dispersion" | "tint" | "wallpaperOpacity" | "wallpaperDim" | "noteOpacity",
+    key: "refraction" | "bevel" | "blur" | "dispersion" | "tint" | "lightTransparency" | "wallpaperOpacity" | "wallpaperDim" | "noteOpacity",
     min: number,
     max: number,
     step: number,

@@ -1,7 +1,7 @@
 {
   "id": "rim-glass",
   "name": "Rim Glass",
-  "version": "0.1.6",
+  "version": "0.1.7",
   "minAppVersion": "1.13.0",
   "description": "Restyle the Mac desktop window as glass panels over a backdrop, with refraction along the edges of sidebars, notes, and menus.",
   "author": "XianyunFu",

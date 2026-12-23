@@ -8,7 +8,7 @@ A glass theme plugin for Obsidian on macOS — a backdrop fills the window,
 and sidebars, notes, the command palette and menus become glass panels
 with real refraction along their edges.
 
-![version](https://img.shields.io/badge/version-0.1.6-blue)
+![version](https://img.shields.io/badge/version-0.1.7-blue)
 ![platform](https://img.shields.io/badge/platform-macOS-lightgrey)
 ![obsidian](https://img.shields.io/badge/Obsidian-%E2%89%A51.13.0-purple)
 ![license](https://img.shields.io/badge/license-MIT-green)
@@ -94,7 +94,7 @@ The plugin does not depend on any particular theme. Before submitting to the com
 ## 🎛️ Settings
 
 - 🌐 Language: English or 中文
-- 🌗 Appearance: dark, light, or follow the system. Light mode uses clearer glass so the backdrop shows through, with a wider rim refraction and a brighter edge highlight
+- 🌗 Appearance: dark, light, or follow the system. Light mode uses clearer glass so the backdrop shows through, with a wider rim refraction and a brighter edge highlight. Light transparency is a slider, and the default is the clear value
 - 🌗 Regular / Crystal modes
 - 🔭 Refraction strength, edge width, blur, dispersion, tint
 - 🪟 Whether to process floating layers
