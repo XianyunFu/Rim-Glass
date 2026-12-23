@@ -156,6 +156,12 @@ The refraction engine is an original implementation (rounded-rectangle distance 
 
 ---
 
+## ☕ Support
+
+If Rim Glass made your notes prettier, you can [buy me a coffee on Afdian](https://afdian.com/a/rimglass). Any amount, no subscription — thank you.
+
+---
+
 <div align="center">
 
 ## 📄 License

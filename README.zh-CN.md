@@ -155,6 +155,12 @@ npm run dev
 
 ---
 
+## ☕ 支持
+
+如果 Rim Glass 让你的笔记变漂亮了，可以在[爱发电请我喝杯咖啡](https://afdian.com/a/rimglass)。金额随意，不用订阅，谢谢你。
+
+---
+
 <div align="center">
 
 ## 📄 许可
