@@ -84,43 +84,11 @@ h1 { font-size: 32px; }
 .note h2 { font-size: 34px; line-height: 1.2; margin: 8px 0 12px; }
 .note p { line-height: 1.6; max-width: 62ch; }
 
-.swatches {
-  display: grid;
-  grid-template-columns: repeat(5, 1fr);
-  gap: 8px;
-  margin: 22px 0;
-}
-.swatches span { height: 54px; border-radius: 10px; }
-.swatches span:nth-child(1) { background: #ff6b4a; }
-.swatches span:nth-child(2) { background: #f2c14e; }
-.swatches span:nth-child(3) { background: #3ecf8e; }
-.swatches span:nth-child(4) { background: #4c8dff; }
-.swatches span:nth-child(5) { background: #c084fc; }
-
-.stripe {
-  height: 28px;
-  margin: 16px 0 8px;
-  background: repeating-linear-gradient(
-    90deg,
-    #f4f7fb 0 6px,
-    #1b2433 6px 12px
-  );
-}
-
-.grid {
-  height: 120px;
-  border-radius: 12px;
-  background-image:
-    linear-gradient(#d7e3f4 1px, transparent 1px),
-    linear-gradient(90deg, #d7e3f4 1px, transparent 1px);
-  background-size: 18px 18px;
-  opacity: 0.55;
-}
-
-.measure {
-  font-variant-numeric: tabular-nums;
-  letter-spacing: 0.08em;
-  font-weight: 650;
+.note blockquote {
+  margin: 18px 0;
+  padding: 2px 0 2px 14px;
+  border-left: 2px solid var(--accent);
+  color: var(--muted);
 }
 
 .prompt, .menu {
