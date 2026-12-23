@@ -109,12 +109,54 @@ body.rim-glass-light.rim-glass-on.rim-glass-wallpaper .app-container::before {
 
 body.rim-glass-on .app-container::after {
   z-index: 0;
-  background: rgb(8 10 16 / var(--rim-glass-wallpaper-dim, 0.18));
+  background:
+    var(--rim-glass-mask, transparent),
+    rgb(8 10 16 / var(--rim-glass-wallpaper-dim, 0.18));
 }
 
 body.theme-light.rim-glass-on .app-container::after,
 body.rim-glass-light.rim-glass-on .app-container::after {
-  background: rgb(255 255 255 / calc(var(--rim-glass-wallpaper-dim, 0.12) * 0.7));
+  background:
+    var(--rim-glass-mask, transparent),
+    rgb(255 255 255 / calc(var(--rim-glass-wallpaper-dim, 0.12) * 0.7));
+}
+
+body.rim-glass-on .titlebar,
+body.rim-glass-on .view-header-title,
+body.rim-glass-on .inline-title,
+body.rim-glass-on .workspace-tab-header-inner-title,
+body.rim-glass-on .nav-file-title,
+body.rim-glass-on .nav-folder-title,
+body.rim-glass-on .tree-item-inner,
+body.rim-glass-on .status-bar-item {
+  text-shadow: 0 1px 2px rgb(0 0 0 / 0.42);
+}
+
+body.theme-light.rim-glass-on .titlebar,
+body.theme-light.rim-glass-on .view-header-title,
+body.theme-light.rim-glass-on .inline-title,
+body.theme-light.rim-glass-on .workspace-tab-header-inner-title,
+body.theme-light.rim-glass-on .nav-file-title,
+body.theme-light.rim-glass-on .nav-folder-title,
+body.theme-light.rim-glass-on .tree-item-inner,
+body.theme-light.rim-glass-on .status-bar-item,
+body.rim-glass-light.rim-glass-on .titlebar,
+body.rim-glass-light.rim-glass-on .view-header-title,
+body.rim-glass-light.rim-glass-on .inline-title,
+body.rim-glass-light.rim-glass-on .workspace-tab-header-inner-title,
+body.rim-glass-light.rim-glass-on .nav-file-title,
+body.rim-glass-light.rim-glass-on .nav-folder-title,
+body.rim-glass-light.rim-glass-on .tree-item-inner,
+body.rim-glass-light.rim-glass-on .status-bar-item {
+  text-shadow: 0 1px 2px rgb(255 255 255 / 0.72);
+}
+
+body.rim-glass-on .markdown-source-view,
+body.rim-glass-on .markdown-preview-view,
+body.rim-glass-on .markdown-reading-view,
+body.rim-glass-on .cm-content,
+body.rim-glass-on .cm-line {
+  text-shadow: none;
 }
 
 body.rim-glass-on .workspace,

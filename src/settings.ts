@@ -27,6 +27,9 @@ export interface RimGlassSettings {
   wallpaperCredit: string;
   wallpaperOpacity: number;
   wallpaperDim: number;
+  maskStrength: number;
+  wallpaperLuminance: number;
+  wallpaperLuminanceKey: string;
   noteOpacity: number;
   unsplashKey: string;
 }
@@ -52,6 +55,9 @@ export const DEFAULT_SETTINGS: RimGlassSettings = {
   wallpaperCredit: "",
   wallpaperOpacity: 1,
   wallpaperDim: 0.12,
+  maskStrength: 0.42,
+  wallpaperLuminance: -1,
+  wallpaperLuminanceKey: "",
   noteOpacity: 0.58,
   unsplashKey: "",
 };
@@ -321,6 +327,7 @@ export class RimGlassSettingTab extends PluginSettingTab {
 
     this.addSlider(containerEl, t(lang, "wallpaperOpacity"), t(lang, "wallpaperOpacityDesc"), "wallpaperOpacity", 0.15, 1, 0.01);
     this.addSlider(containerEl, t(lang, "wallpaperDim"), t(lang, "wallpaperDimDesc"), "wallpaperDim", 0, 0.8, 0.01);
+    this.addSlider(containerEl, t(lang, "maskStrength"), t(lang, "maskStrengthDesc"), "maskStrength", 0, 0.8, 0.01);
     this.addSlider(containerEl, t(lang, "noteOpacity"), t(lang, "noteOpacityDesc"), "noteOpacity", 0.35, 1, 0.01);
 
     new Setting(containerEl)
@@ -350,7 +357,7 @@ export class RimGlassSettingTab extends PluginSettingTab {
     containerEl: HTMLElement,
     name: string,
     desc: string,
-    key: "refraction" | "bevel" | "blur" | "dispersion" | "tint" | "lightTransparency" | "wallpaperOpacity" | "wallpaperDim" | "noteOpacity",
+    key: "refraction" | "bevel" | "blur" | "dispersion" | "tint" | "lightTransparency" | "wallpaperOpacity" | "wallpaperDim" | "maskStrength" | "noteOpacity",
     min: number,
     max: number,
     step: number,

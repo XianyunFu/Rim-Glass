@@ -1,5 +1,6 @@
 import { Notice, Platform, Plugin, requestUrl } from "obsidian";
 import { isHttpImageUrl, isSafeWallpaperUrl, sampleWallpaper } from "./wallpaper/catalog";
+import { contrastMask, measureWallpaperLuminance } from "./wallpaper/luminance";
 import { GlassEngine, type GlassOptics } from "./glass/engine";
 import { CHROME_SELECTOR, LENS_SELECTOR } from "./glass/surfaces";
 import {
@@ -31,6 +32,8 @@ export default class RimGlassPlugin extends Plugin {
   private scanTimer = 0;
   private opticsKey = "";
   private wallpaperRequest = 0;
+  private luminanceRequest = 0;
+  private luminancePending = "";
   private fetchingWallpaper = false;
   wallpaperError = "";
   private applyingScheme = false;
@@ -136,6 +139,8 @@ export default class RimGlassPlugin extends Plugin {
     };
     this.settings.language = this.settings.language === "en" ? "en" : "zh";
     this.settings.appearance = asAppearance(this.settings.appearance);
+    this.settings.maskStrength = clamp(this.settings.maskStrength, 0, 0.8, DEFAULT_SETTINGS.maskStrength);
+    if (!Number.isFinite(this.settings.wallpaperLuminance)) this.settings.wallpaperLuminance = -1;
   }
 
   private apply(): void {
@@ -187,8 +192,46 @@ export default class RimGlassPlugin extends Plugin {
     body.classList.toggle("rim-glass-wallpaper", Boolean(wallpaper));
     if (wallpaper && isSafeWallpaperUrl(wallpaper)) {
       body.style.setProperty("--rim-glass-wallpaper", `url("${wallpaper}")`);
+      const luminance = this.settings.wallpaperLuminanceKey === wallpaper
+        ? this.settings.wallpaperLuminance
+        : null;
+      body.style.setProperty(
+        "--rim-glass-mask",
+        contrastMask(luminance !== null && luminance >= 0 ? luminance : null, light, this.settings.maskStrength),
+      );
+      if (doc === document) this.ensureLuminance(wallpaper);
+    } else {
+      body.style.removeProperty("--rim-glass-wallpaper");
+      body.style.removeProperty("--rim-glass-mask");
     }
-    else body.style.removeProperty("--rim-glass-wallpaper");
+  }
+
+  private ensureLuminance(wallpaper: string): void {
+    if (this.settings.wallpaperLuminanceKey === wallpaper) return;
+    if (this.luminancePending === wallpaper) return;
+    this.luminancePending = wallpaper;
+    void this.refreshLuminance(wallpaper);
+  }
+
+  private async refreshLuminance(wallpaper: string): Promise<void> {
+    const ticket = ++this.luminanceRequest;
+    const luminance = await measureWallpaperLuminance(wallpaper, () => this.readLocalWallpaper());
+    if (ticket !== this.luminanceRequest) return;
+    this.luminancePending = "";
+    if (this.wallpaperUrl() !== wallpaper) return;
+    this.settings.wallpaperLuminance = luminance ?? -1;
+    this.settings.wallpaperLuminanceKey = wallpaper;
+    await this.saveData(this.settings);
+    this.apply();
+  }
+
+  private async readLocalWallpaper(): Promise<ArrayBuffer | null> {
+    if (this.settings.wallpaperSource !== "local" || !this.settings.wallpaperFile) return null;
+    try {
+      return await this.app.vault.adapter.readBinary(this.settings.wallpaperFile);
+    } catch {
+      return null;
+    }
   }
 
   private resolvedScheme(): Scheme {
@@ -478,7 +521,13 @@ export default class RimGlassPlugin extends Plugin {
     doc.body?.style.removeProperty("--rim-glass-note-opacity");
     doc.body?.style.removeProperty("--rim-glass-wallpaper-opacity");
     doc.body?.style.removeProperty("--rim-glass-wallpaper-dim");
+    doc.body?.style.removeProperty("--rim-glass-mask");
   }
+}
+
+function clamp(value: number, min: number, max: number, fallback: number): number {
+  if (!Number.isFinite(value)) return fallback;
+  return Math.min(max, Math.max(min, value));
 }
 
 function errorStatus(error: unknown): number {

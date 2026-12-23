@@ -7,7 +7,7 @@
 Mac 桌面端玻璃主题插件 —— 窗口背后铺上背景，
 侧栏、笔记区、命令面板和菜单变成透出背景的玻璃，边缘带真实折射。
 
-![version](https://img.shields.io/badge/version-0.1.7-blue)
+![version](https://img.shields.io/badge/version-0.1.8-blue)
 ![platform](https://img.shields.io/badge/platform-macOS-lightgrey)
 ![obsidian](https://img.shields.io/badge/Obsidian-%E2%89%A51.13.0-purple)
 ![license](https://img.shields.io/badge/license-MIT-green)
@@ -101,7 +101,7 @@ Mac 桌面端玻璃主题插件 —— 窗口背后铺上背景，
 - ♿ 是否跟随系统的「降低透明度」
 - 🖼️ 背景图片：本地上传、图片地址，或 Unsplash 关键词。关键词输入后按回车取图，点「换一张」或旋转按钮会换成同一关键词下的另一张图
 - ⌘ 命令面板里可以运行「换一张背景」
-- 🌫️ 背景透明度、背景压暗、笔记底色
+- 🌫️ 背景透明度、背景压暗、蒙版强度、笔记底色。背景图取回后会检测平均亮度，再垫一层反色半透明蒙版，方便看字。标题和侧栏文字有轻微阴影，正文不加
 - ↩️ 恢复默认。语言、外观和已保存的 Unsplash Access Key 会保留
 
 系统打开降低透明度时，表面回到实色。
