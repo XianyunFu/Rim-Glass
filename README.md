@@ -8,7 +8,7 @@ A glass theme plugin for Obsidian on macOS — a backdrop fills the window,
 and sidebars, notes, the command palette and menus become glass panels
 with real refraction along their edges.
 
-![version](https://img.shields.io/badge/version-0.1.8-blue)
+![version](https://img.shields.io/badge/version-0.1.11-blue)
 ![platform](https://img.shields.io/badge/platform-macOS-lightgrey)
 ![obsidian](https://img.shields.io/badge/Obsidian-%E2%89%A51.13.0-purple)
 ![license](https://img.shields.io/badge/license-MIT-green)
