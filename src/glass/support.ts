@@ -1,17 +1,8 @@
-interface NavigatorBrand {
-  brand: string;
-}
-
-interface NavigatorWithBrands extends Navigator {
-  userAgentData?: { brands?: NavigatorBrand[] };
-}
+import { Platform } from "obsidian";
 
 export function supportsBackdropRefraction(): boolean {
-  const brands = (navigator as NavigatorWithBrands).userAgentData?.brands;
-  if (brands?.some((brand) => /Chromium|Google Chrome|Microsoft Edge/i.test(brand.brand))) {
-    return true;
-  }
-  return /Chrome|Chromium|Edg\//.test(navigator.userAgent);
+  // Obsidian's Mac desktop app is Chromium, which can apply SVG displacement in backdrop-filter.
+  return Platform.isMacOS && Platform.isDesktopApp;
 }
 
 export function prefersReducedTransparency(): boolean {

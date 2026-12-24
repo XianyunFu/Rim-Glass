@@ -31,7 +31,7 @@ async function averageLuminance(bytes: ArrayBuffer): Promise<number | null> {
   const blob = new Blob([bytes]);
   const bitmap = await createImageBitmap(blob);
   try {
-    const canvas = document.createElement("canvas");
+    const canvas = createEl("canvas");
     canvas.width = SAMPLE;
     canvas.height = SAMPLE;
     const ctx = canvas.getContext("2d", { willReadFrequently: true });

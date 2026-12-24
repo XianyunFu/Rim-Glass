@@ -66,10 +66,22 @@ export const DEFAULT_SETTINGS: RimGlassSettings = {
 export class RimGlassSettingTab extends PluginSettingTab {
   plugin: RimGlassPlugin;
   private appliedKeyword = "";
+  private redrawing = false;
 
   constructor(app: App, plugin: RimGlassPlugin) {
     super(app, plugin);
     this.plugin = plugin;
+  }
+
+  update(): void {
+    super.update();
+    if (this.redrawing) return;
+    this.redrawing = true;
+    try {
+      this.display();
+    } finally {
+      this.redrawing = false;
+    }
   }
 
   display(): void {
@@ -104,7 +116,7 @@ export class RimGlassSettingTab extends PluginSettingTab {
             this.plugin.settings.language = value === "en" ? "en" : "zh";
             await this.plugin.persist();
             this.plugin.refreshCommands();
-            this.display();
+            this.update();
           }),
       );
 
@@ -197,7 +209,7 @@ export class RimGlassSettingTab extends PluginSettingTab {
             ) {
               await this.plugin.applyKeywordWallpaper();
             }
-            this.display();
+            this.update();
           }),
       );
 
@@ -350,7 +362,7 @@ export class RimGlassSettingTab extends PluginSettingTab {
           const { unsplashKey, language, appearance } = this.plugin.settings;
           this.plugin.settings = { ...DEFAULT_SETTINGS, unsplashKey, language, appearance };
           await this.plugin.persist();
-          this.display();
+          this.update();
         }),
       );
 
@@ -381,7 +393,6 @@ export class RimGlassSettingTab extends PluginSettingTab {
         slider
           .setLimits(min, max, step)
           .setValue(this.plugin.settings[key])
-          .setDynamicTooltip()
           .onChange(async (value) => {
             this.plugin.settings[key] = value;
             await this.plugin.persist();
@@ -392,18 +403,20 @@ export class RimGlassSettingTab extends PluginSettingTab {
   private async refreshKeyword(): Promise<void> {
     const changed = await this.plugin.applyKeywordWallpaper();
     if (changed) this.appliedKeyword = this.plugin.settings.wallpaperKeyword.trim();
-    this.display();
+    this.update();
   }
 
   private pickLocalImage(): void {
-    const input = document.createElement("input");
+    const input = createEl("input");
     input.type = "file";
     input.accept = "image/jpeg,image/png,image/webp";
-    input.addEventListener("change", async () => {
-      const file = input.files?.[0];
-      if (!file) return;
-      await this.plugin.saveLocalWallpaper(file);
-      this.display();
+    input.addEventListener("change", () => {
+      void (async () => {
+        const file = input.files?.[0];
+        if (!file) return;
+        await this.plugin.saveLocalWallpaper(file);
+        this.update();
+      })();
     });
     input.click();
   }

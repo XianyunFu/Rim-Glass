@@ -1,3 +1,4 @@
+import { fileURLToPath } from "node:url";
 import { defineConfig, type Plugin } from "vite";
 import { handleWallpaperRequest } from "./server/wallpaper.mjs";
 
@@ -24,6 +25,11 @@ function wallpaperApi(): Plugin {
 export default defineConfig({
   root: "preview",
   plugins: [wallpaperApi()],
+  resolve: {
+    alias: {
+      obsidian: fileURLToPath(new URL("./preview/obsidian-stub.ts", import.meta.url)),
+    },
+  },
   server: {
     host: "127.0.0.1",
     port: 43173,

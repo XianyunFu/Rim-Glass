@@ -83,6 +83,11 @@
       <p id="status">正在准备透镜…</p>
     </aside>
 
+    <script>
+      window.createEl = function (tag) {
+        return document.createElement(tag);
+      };
+    </script>
     <script type="module" src="./preview.ts"></script>
   </body>
 </html>

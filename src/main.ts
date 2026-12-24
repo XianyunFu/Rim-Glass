@@ -487,11 +487,12 @@ export default class RimGlassPlugin extends Plugin {
           "Accept-Version": "v1",
         },
       });
-      const image = response.json?.urls?.regular || response.json?.urls?.full;
-      if (typeof image !== "string") throw new Error("Unsplash response missing image");
-      const name = response.json?.user?.name || "Unsplash";
+      const payload = unsplashPayload(response.json);
+      const image = payload.regular || payload.full;
+      if (!image) throw new Error("Unsplash response missing image");
+      const name = payload.userName || "Unsplash";
       photo = { url: image, credit: `Photo by ${name} on Unsplash`, source: "unsplash" as const };
-      const download = response.json?.links?.download_location;
+      const download = payload.download;
       if (typeof download === "string" && download.startsWith("https://api.unsplash.com/")) {
         void requestUrl({
           url: download,
@@ -668,8 +669,33 @@ function asAppearance(value: string): AppearanceMode {
   return "system";
 }
 
+function unsplashPayload(value: unknown): {
+  regular: string;
+  full: string;
+  userName: string;
+  download: string;
+} {
+  const root = asRecord(value);
+  const urls = asRecord(root?.urls);
+  const user = asRecord(root?.user);
+  const links = asRecord(root?.links);
+  return {
+    regular: typeof urls?.regular === "string" ? urls.regular : "",
+    full: typeof urls?.full === "string" ? urls.full : "",
+    userName: typeof user?.name === "string" ? user.name : "",
+    download: typeof links?.download_location === "string" ? links.download_location : "",
+  };
+}
+
+function asRecord(value: unknown): Record<string, unknown> | null {
+  if (value === null || typeof value !== "object" || Array.isArray(value)) return null;
+  const record: Record<string, unknown> = {};
+  for (const [key, entry] of Object.entries(value)) record[key] = entry;
+  return record;
+}
+
 function mutationNeedsScan(record: MutationRecord): boolean {
-  const target = record.target instanceof Element ? record.target : record.target.parentElement;
+  const target = record.target.instanceOf(Element) ? record.target : record.target.parentElement;
   if (target?.closest(".cm-editor, .markdown-source-view, .markdown-preview-view, .markdown-reading-view")) {
     return false;
   }

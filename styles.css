@@ -52,12 +52,12 @@ body.rim-glass-light.rim-glass-on {
   --rim-glass-shadow: 0 14px 36px rgb(36 48 66 / 0.12);
 }
 
-body.rim-glass-on,
-body.rim-glass-on .app-container,
-body.rim-glass-on .horizontal-main-container,
-body.rim-glass-on .workspace {
-  background: transparent !important;
-  background-color: transparent !important;
+html body.rim-glass-on.rim-glass-on,
+html body.rim-glass-on.rim-glass-on .app-container,
+html body.rim-glass-on.rim-glass-on .horizontal-main-container,
+html body.rim-glass-on.rim-glass-on .workspace {
+  background: transparent;
+  background-color: transparent;
 }
 
 body.rim-glass-on .app-container::before,
@@ -137,13 +137,13 @@ body.rim-glass-on .workspace {
   padding: 8px 8px 28px;
 }
 
-body.rim-glass-on .titlebar,
-body.rim-glass-on .workspace-split.mod-root,
-body.rim-glass-panels .workspace-ribbon,
-body.rim-glass-panels .status-bar,
-body.rim-glass-panels .workspace-split.mod-left-split,
-body.rim-glass-panels .workspace-split.mod-right-split {
-  background-color: var(--rim-glass-fill) !important;
+html body.rim-glass-on.rim-glass-on .titlebar,
+html body.rim-glass-on.rim-glass-on .workspace-split.mod-root,
+html body.rim-glass-panels.rim-glass-panels .workspace-ribbon,
+html body.rim-glass-panels.rim-glass-panels .status-bar,
+html body.rim-glass-panels.rim-glass-panels .workspace-split.mod-left-split,
+html body.rim-glass-panels.rim-glass-panels .workspace-split.mod-right-split {
+  background-color: var(--rim-glass-fill);
   border: 1px solid var(--rim-glass-stroke);
   box-shadow:
     inset 0 1px 0 color-mix(in srgb, white 42%, transparent),
@@ -190,49 +190,49 @@ body.rim-glass-on .titlebar {
   border-radius: 0;
 }
 
-body.rim-glass-on .workspace-split.mod-root {
-  background-color: var(--rim-glass-note) !important;
+html body.rim-glass-on.rim-glass-on .workspace-split.mod-root {
+  background-color: var(--rim-glass-note);
 }
 
-body.rim-glass-on .workspace-tabs,
-body.rim-glass-on .workspace-tab-container,
-body.rim-glass-on .workspace-leaf,
-body.rim-glass-on .workspace-leaf-content,
-body.rim-glass-on .view-header,
-body.rim-glass-on .view-content,
-body.rim-glass-on .workspace-tab-header-container,
-body.rim-glass-on .workspace-tab-header-container-inner,
-body.rim-glass-on .nav-header,
-body.rim-glass-on .nav-files-container,
-body.rim-glass-on .nav-folder,
-body.rim-glass-on .nav-folder-children,
-body.rim-glass-on .cm-editor,
-body.rim-glass-on .cm-scroller,
-body.rim-glass-on .cm-gutters,
-body.rim-glass-on .markdown-source-view,
-body.rim-glass-on .markdown-preview-view,
-body.rim-glass-on .markdown-reading-view,
-body.rim-glass-on .markdown-preview-sizer,
-body.rim-glass-on .metadata-container,
-body.rim-glass-on .mod-header,
-body.rim-glass-on .sidebar-toggle-button {
-  background: transparent !important;
-  background-color: transparent !important;
+html body.rim-glass-on.rim-glass-on .workspace-tabs,
+html body.rim-glass-on.rim-glass-on .workspace-tab-container,
+html body.rim-glass-on.rim-glass-on .workspace-leaf,
+html body.rim-glass-on.rim-glass-on .workspace-leaf-content,
+html body.rim-glass-on.rim-glass-on .view-header,
+html body.rim-glass-on.rim-glass-on .view-content,
+html body.rim-glass-on.rim-glass-on .workspace-tab-header-container,
+html body.rim-glass-on.rim-glass-on .workspace-tab-header-container-inner,
+html body.rim-glass-on.rim-glass-on .nav-header,
+html body.rim-glass-on.rim-glass-on .nav-files-container,
+html body.rim-glass-on.rim-glass-on .nav-folder,
+html body.rim-glass-on.rim-glass-on .nav-folder-children,
+html body.rim-glass-on.rim-glass-on .cm-editor,
+html body.rim-glass-on.rim-glass-on .cm-scroller,
+html body.rim-glass-on.rim-glass-on .cm-gutters,
+html body.rim-glass-on.rim-glass-on .markdown-source-view,
+html body.rim-glass-on.rim-glass-on .markdown-preview-view,
+html body.rim-glass-on.rim-glass-on .markdown-reading-view,
+html body.rim-glass-on.rim-glass-on .markdown-preview-sizer,
+html body.rim-glass-on.rim-glass-on .metadata-container,
+html body.rim-glass-on.rim-glass-on .mod-header,
+html body.rim-glass-on.rim-glass-on .sidebar-toggle-button {
+  background: transparent;
+  background-color: transparent;
 }
 
-body.rim-glass-on .workspace-tab-header.is-active {
-  background-color: color-mix(in srgb, var(--background-primary) 28%, transparent) !important;
+html body.rim-glass-on.rim-glass-on .workspace-tab-header.is-active {
+  background-color: color-mix(in srgb, var(--background-primary) 28%, transparent);
   border-radius: 8px;
 }
 
-body.theme-light.rim-glass-on .workspace-tab-header.is-active,
-body.rim-glass-light.rim-glass-on .workspace-tab-header.is-active {
-  background-color: rgb(255 255 255 / 0.34) !important;
+html body.theme-light.rim-glass-on.rim-glass-on .workspace-tab-header.is-active,
+html body.rim-glass-light.rim-glass-on.rim-glass-on .workspace-tab-header.is-active {
+  background-color: rgb(255 255 255 / 0.34);
 }
 
-body.rim-glass-lenses .rim-glass-lens,
-body.rim-glass-lenses .rim-glass-frost {
-  background-color: var(--rim-glass-fill) !important;
+html body.rim-glass-lenses.rim-glass-lenses .rim-glass-lens,
+html body.rim-glass-lenses.rim-glass-lenses .rim-glass-frost {
+  background-color: var(--rim-glass-fill);
   border-color: var(--rim-glass-stroke);
 }
 
@@ -241,33 +241,33 @@ body.rim-glass-lenses .rim-glass-lens {
   -webkit-backdrop-filter: var(--rim-glass-filter);
 }
 
-body.rim-glass-lenses .workspace-split.mod-root.rim-glass-lens,
-body.rim-glass-lenses .workspace-split.mod-root.rim-glass-frost {
-  background-color: var(--rim-glass-note) !important;
+html body.rim-glass-lenses.rim-glass-lenses .workspace-split.mod-root.rim-glass-lens,
+html body.rim-glass-lenses.rim-glass-lenses .workspace-split.mod-root.rim-glass-frost {
+  background-color: var(--rim-glass-note);
 }
 
-body.rim-glass-clear.rim-glass-lenses .rim-glass-lens,
-body.rim-glass-clear.rim-glass-lenses .rim-glass-frost {
-  background-color: color-mix(in srgb, var(--background-primary) 28%, transparent) !important;
+html body.rim-glass-clear.rim-glass-lenses.rim-glass-lenses .rim-glass-lens,
+html body.rim-glass-clear.rim-glass-lenses.rim-glass-lenses .rim-glass-frost {
+  background-color: color-mix(in srgb, var(--background-primary) 28%, transparent);
 }
 
-body.rim-glass-light.rim-glass-clear.rim-glass-lenses .rim-glass-lens,
-body.rim-glass-light.rim-glass-clear.rim-glass-lenses .rim-glass-frost,
-body.theme-light.rim-glass-clear.rim-glass-lenses .rim-glass-lens,
-body.theme-light.rim-glass-clear.rim-glass-lenses .rim-glass-frost {
-  background-color: color-mix(in srgb, #ffffff calc(var(--rim-glass-tint, 0.14) * 100%), transparent) !important;
+html body.rim-glass-light.rim-glass-clear.rim-glass-lenses .rim-glass-lens,
+html body.rim-glass-light.rim-glass-clear.rim-glass-lenses .rim-glass-frost,
+html body.theme-light.rim-glass-clear.rim-glass-lenses .rim-glass-lens,
+html body.theme-light.rim-glass-clear.rim-glass-lenses .rim-glass-frost {
+  background-color: color-mix(in srgb, #ffffff calc(var(--rim-glass-tint, 0.14) * 100%), transparent);
 }
 
-body.rim-glass-lenses .prompt .prompt-input-container,
-body.rim-glass-lenses .prompt .prompt-results,
-body.rim-glass-lenses .suggestion-container .suggestion,
-body.rim-glass-lenses .modal .modal-content,
-body.rim-glass-lenses .modal .vertical-tab-content,
-body.rim-glass-lenses .modal .vertical-tab-header,
-body.rim-glass-lenses .menu .menu-scroll,
-body.rim-glass-lenses .menu-item {
-  background: transparent !important;
-  background-color: transparent !important;
+html body.rim-glass-lenses.rim-glass-lenses .prompt .prompt-input-container,
+html body.rim-glass-lenses.rim-glass-lenses .prompt .prompt-results,
+html body.rim-glass-lenses.rim-glass-lenses .suggestion-container .suggestion,
+html body.rim-glass-lenses.rim-glass-lenses .modal .modal-content,
+html body.rim-glass-lenses.rim-glass-lenses .modal .vertical-tab-content,
+html body.rim-glass-lenses.rim-glass-lenses .modal .vertical-tab-header,
+html body.rim-glass-lenses.rim-glass-lenses .menu .menu-scroll,
+html body.rim-glass-lenses.rim-glass-lenses .menu-item {
+  background: transparent;
+  background-color: transparent;
 }
 
 body.rim-glass-lenses .prompt,
@@ -302,17 +302,17 @@ body.rim-glass-light.rim-glass-lenses .popover.hover-popover {
     0 18px 44px rgb(36 48 66 / 0.16);
 }
 
-body.rim-glass-solid .prompt,
-body.rim-glass-solid .modal,
-body.rim-glass-solid .menu,
-body.rim-glass-solid .suggestion-container,
-body.rim-glass-solid .notice,
-body.rim-glass-solid .popover.hover-popover,
-body.rim-glass-solid .workspace-split,
-body.rim-glass-solid .workspace-ribbon,
-body.rim-glass-solid .status-bar,
-body.rim-glass-solid .titlebar {
-  background-color: var(--background-primary) !important;
+html body.rim-glass-solid.rim-glass-solid .prompt,
+html body.rim-glass-solid.rim-glass-solid .modal,
+html body.rim-glass-solid.rim-glass-solid .menu,
+html body.rim-glass-solid.rim-glass-solid .suggestion-container,
+html body.rim-glass-solid.rim-glass-solid .notice,
+html body.rim-glass-solid.rim-glass-solid .popover.hover-popover,
+html body.rim-glass-solid.rim-glass-solid .workspace-split,
+html body.rim-glass-solid.rim-glass-solid .workspace-ribbon,
+html body.rim-glass-solid.rim-glass-solid .status-bar,
+html body.rim-glass-solid.rim-glass-solid .titlebar {
+  background-color: var(--background-primary);
   backdrop-filter: none;
   -webkit-backdrop-filter: none;
 }

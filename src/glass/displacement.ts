@@ -100,7 +100,7 @@ export function fillDisplacementMap(
 }
 
 export function mapToDataUrl(map: LensMap): string {
-  const canvas = document.createElement("canvas");
+  const canvas = createEl("canvas");
   canvas.width = map.width;
   canvas.height = map.height;
   const ctx = canvas.getContext("2d");

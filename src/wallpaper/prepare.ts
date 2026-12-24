@@ -29,7 +29,7 @@ export async function prepareWallpaper(
       const scale = MAX_WIDTH / bitmap.width;
       const width = MAX_WIDTH;
       const height = Math.max(1, Math.round(bitmap.height * scale));
-      const canvas = document.createElement("canvas");
+      const canvas = createEl("canvas");
       canvas.width = width;
       canvas.height = height;
       const ctx = canvas.getContext("2d");
@@ -51,14 +51,16 @@ async function readImageBytes(
   url: string,
   readLocal?: () => Promise<ArrayBuffer | null>,
 ): Promise<ArrayBuffer | null> {
-  if (url.startsWith("https://")) {
-    const response = await requestUrl({ url });
-    return response.arrayBuffer ?? null;
-  }
-  if (url.startsWith("blob:") || url.startsWith("app:") || url.startsWith("/")) {
+  if (url.startsWith("data:")) return dataUrlBytes(url);
+  if (
+    url.startsWith("https://") ||
+    url.startsWith("blob:") ||
+    url.startsWith("app:") ||
+    url.startsWith("capacitor:")
+  ) {
     try {
-      const response = await fetch(url);
-      if (response.ok) return await response.arrayBuffer();
+      const response = await requestUrl({ url });
+      if (response.arrayBuffer) return response.arrayBuffer;
     } catch {
       // Local vault files can also be read through the adapter below.
     }
@@ -69,7 +71,7 @@ async function readImageBytes(
 
 function averageLuminance(bitmap: ImageBitmap): number | null {
   const sample = 48;
-  const canvas = document.createElement("canvas");
+  const canvas = createEl("canvas");
   canvas.width = sample;
   canvas.height = sample;
   const ctx = canvas.getContext("2d", { willReadFrequently: true });
@@ -109,6 +111,24 @@ function sniffMime(bytes: ArrayBuffer): string | null {
     return "image/webp";
   }
   return null;
+}
+
+function dataUrlBytes(url: string): ArrayBuffer | null {
+  const comma = url.indexOf(",");
+  if (comma < 0) return null;
+  const meta = url.slice(0, comma);
+  const payload = url.slice(comma + 1);
+  try {
+    if (meta.includes(";base64")) {
+      const binary = atob(payload);
+      const bytes = new Uint8Array(binary.length);
+      for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+      return bytes.buffer;
+    }
+    return new TextEncoder().encode(decodeURIComponent(payload)).buffer;
+  } catch {
+    return null;
+  }
 }
 
 function bytesToDataUrl(bytes: ArrayBuffer, mime: string): string {

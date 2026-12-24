@@ -128,14 +128,16 @@ for (const input of [lensToggle, paletteToggle, menuToggle, refractionInput, blu
   input.addEventListener("input", sync);
 }
 
-fileInput.addEventListener("change", async () => {
-  const file = fileInput.files?.[0];
-  if (!file) return;
-  try {
-    paintWallpaper(await wallpaperFromFile(file));
-  } catch (error) {
-    creditEl.textContent = error instanceof Error ? error.message : "图片读取失败";
-  }
+fileInput.addEventListener("change", () => {
+  void (async () => {
+    const file = fileInput.files?.[0];
+    if (!file) return;
+    try {
+      paintWallpaper(await wallpaperFromFile(file));
+    } catch (error) {
+      creditEl.textContent = error instanceof Error ? error.message : "图片读取失败";
+    }
+  })();
 });
 
 urlApply.addEventListener("click", () => {
