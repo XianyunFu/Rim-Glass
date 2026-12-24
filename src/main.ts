@@ -40,6 +40,7 @@ export default class RimGlassPlugin extends Plugin {
   private preparedWallpaperKey = "";
   private preparedWallpaperUrl = "";
   private preparedObjectUrl = "";
+  private lastGoodWallpaper: { source: RimGlassSettings["wallpaperSource"]; url: string; credit: string; file: string } | null = null;
   private fetchingWallpaper = false;
   wallpaperError = "";
   private applyingScheme = false;
@@ -198,9 +199,12 @@ export default class RimGlassPlugin extends Plugin {
     body.style.setProperty("--rim-glass-wallpaper-opacity", String(this.settings.wallpaperOpacity));
     body.style.setProperty("--rim-glass-wallpaper-dim", String(this.settings.wallpaperDim));
     const wallpaper = active && !reduce ? this.wallpaperUrl() : "";
-    const display = wallpaper && this.preparedWallpaperKey === wallpaper && this.preparedWallpaperUrl
+    const prepared = wallpaper && this.preparedWallpaperKey === wallpaper && this.preparedWallpaperUrl
       ? this.preparedWallpaperUrl
-      : wallpaper;
+      : "";
+    const display = prepared
+      || (wallpaper?.startsWith("https://") ? this.preparedWallpaperUrl : "")
+      || (wallpaper && !wallpaper.startsWith("https://") ? wallpaper : "");
     body.classList.toggle("rim-glass-wallpaper", Boolean(display));
     if (display && isSafeWallpaperUrl(display)) {
       body.style.setProperty("--rim-glass-wallpaper", cssWallpaperUrl(display));
@@ -232,7 +236,7 @@ export default class RimGlassPlugin extends Plugin {
     try {
       prepared = await prepareWallpaper(wallpaper, () => this.readLocalWallpaper());
     } catch {
-      prepared = { displayUrl: wallpaper, objectUrl: "", luminance: null };
+      prepared = { ok: false, displayUrl: "", objectUrl: "", luminance: null };
     }
     if (ticket !== this.luminanceRequest) {
       if (prepared.objectUrl) URL.revokeObjectURL(prepared.objectUrl);
@@ -243,12 +247,80 @@ export default class RimGlassPlugin extends Plugin {
       if (prepared.objectUrl) URL.revokeObjectURL(prepared.objectUrl);
       return;
     }
+    if (!prepared.ok) {
+      new Notice(this.text("noticeNotImage"));
+      await this.restoreLastGoodWallpaper();
+      return;
+    }
     this.releasePreparedWallpaper();
     this.preparedWallpaperKey = wallpaper;
     this.preparedWallpaperUrl = prepared.displayUrl;
     this.preparedObjectUrl = prepared.objectUrl;
     this.settings.wallpaperLuminance = prepared.luminance ?? -1;
     this.settings.wallpaperLuminanceKey = wallpaper;
+    this.rememberGoodWallpaper();
+    await this.saveData(this.settings);
+    this.apply();
+  }
+
+  async applyImageUrl(raw: string): Promise<boolean> {
+    const url = normalizeImageUrl(raw);
+    if (!url) return false;
+    if (!isHttpImageUrl(url)) {
+      new Notice(this.text("noticeHttps"));
+      return false;
+    }
+    if (this.fetchingWallpaper) return false;
+    this.fetchingWallpaper = true;
+    try {
+      return await this.loadImageUrl(url);
+    } finally {
+      this.fetchingWallpaper = false;
+    }
+  }
+
+  private async loadImageUrl(url: string): Promise<boolean> {
+    if (this.settings.wallpaperSource === "url" && this.settings.wallpaperUrl === url && this.preparedWallpaperKey === url) {
+      return true;
+    }
+    const prepared = await prepareWallpaper(url);
+    if (!prepared.ok) {
+      new Notice(this.text("noticeNotImage"));
+      return false;
+    }
+    this.releasePreparedWallpaper();
+    this.preparedWallpaperKey = url;
+    this.preparedWallpaperUrl = prepared.displayUrl;
+    this.preparedObjectUrl = prepared.objectUrl;
+    this.settings.wallpaperSource = "url";
+    this.settings.wallpaperUrl = url;
+    this.settings.wallpaperCredit = this.text("creditUrl");
+    this.settings.wallpaperLuminance = prepared.luminance ?? -1;
+    this.settings.wallpaperLuminanceKey = url;
+    this.rememberGoodWallpaper();
+    await this.persist();
+    return true;
+  }
+
+  private rememberGoodWallpaper(): void {
+    this.lastGoodWallpaper = {
+      source: this.settings.wallpaperSource,
+      url: this.settings.wallpaperUrl,
+      credit: this.settings.wallpaperCredit,
+      file: this.settings.wallpaperFile,
+    };
+  }
+
+  private async restoreLastGoodWallpaper(): Promise<void> {
+    const last = this.lastGoodWallpaper;
+    if (!last) {
+      this.apply();
+      return;
+    }
+    this.settings.wallpaperSource = last.source;
+    this.settings.wallpaperUrl = last.url;
+    this.settings.wallpaperCredit = last.credit;
+    this.settings.wallpaperFile = last.file;
     await this.saveData(this.settings);
     this.apply();
   }

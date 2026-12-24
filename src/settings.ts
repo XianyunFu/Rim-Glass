@@ -1,7 +1,7 @@
 import { App, Notice, PluginSettingTab, Setting } from "obsidian";
 import type RimGlassPlugin from "./main";
 import { t, type Language } from "./i18n";
-import { isHttpImageUrl, normalizeImageUrl } from "./wallpaper/catalog";
+import { normalizeImageUrl } from "./wallpaper/catalog";
 
 export type GlassVariant = "regular" | "clear";
 export type WallpaperSource = "none" | "local" | "url" | "keyword";
@@ -220,8 +220,17 @@ export class RimGlassSettingTab extends PluginSettingTab {
             : "";
           text
             .setPlaceholder("")
-            .setValue(saved)
-            .onChange(() => undefined);
+            .setValue(saved);
+          let applying = false;
+          const applyDraft = async () => {
+            if (applying) return;
+            const draft = normalizeImageUrl(text.inputEl.value);
+            if (!draft || draft === this.plugin.settings.wallpaperUrl) return;
+            applying = true;
+            const ok = await this.plugin.applyImageUrl(draft);
+            applying = false;
+            if (ok) text.setValue(draft);
+          };
           text.inputEl.addEventListener("keydown", (event) => {
             if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "a") {
               event.stopPropagation();
@@ -230,20 +239,23 @@ export class RimGlassSettingTab extends PluginSettingTab {
             }
             if (event.key !== "Enter") return;
             event.preventDefault();
-            void (async () => {
-              const draft = normalizeImageUrl(text.inputEl.value);
-              if (!draft) return;
-              if (!isHttpImageUrl(draft)) {
-                new Notice(t(this.plugin.settings.language, "noticeHttps"));
-                return;
-              }
-              this.plugin.settings.wallpaperUrl = draft;
-              this.plugin.settings.wallpaperCredit = t(this.plugin.settings.language, "creditUrl");
-              text.setValue(draft);
-              await this.plugin.persist();
-            })();
+            void applyDraft();
           });
-        });
+          text.inputEl.addEventListener("blur", () => {
+            void applyDraft();
+          });
+          text.inputEl.dataset.rimGlassUrl = "1";
+        })
+        .addButton((button) =>
+          button.setButtonText(t(lang, "applyUrl")).onClick(async () => {
+            const input = containerEl.querySelector<HTMLInputElement>('input[data-rim-glass-url="1"]');
+            if (!input) return;
+            const draft = normalizeImageUrl(input.value);
+            if (!draft) return;
+            const ok = await this.plugin.applyImageUrl(draft);
+            if (ok) input.value = draft;
+          }),
+        );
     }
 
     if (this.plugin.settings.wallpaperSource === "keyword") {

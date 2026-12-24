@@ -85,6 +85,7 @@ export function isSafeWallpaperUrl(value: string): boolean {
   const trimmed = normalizeImageUrl(value);
   if (!trimmed || /["\\\n\r]/.test(trimmed)) return false;
   if (isHttpImageUrl(trimmed)) return true;
+  if (trimmed.startsWith("data:image/")) return true;
   if (trimmed.startsWith("/") && !trimmed.startsWith("//")) return true;
   return /^(app|blob|capacitor):/i.test(trimmed);
 }

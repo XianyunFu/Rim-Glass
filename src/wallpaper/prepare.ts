@@ -3,10 +3,13 @@ import { requestUrl } from "obsidian";
 const MAX_WIDTH = 1920;
 
 export interface PreparedWallpaper {
+  ok: boolean;
   displayUrl: string;
   objectUrl: string;
   luminance: number | null;
 }
+
+const FAILED: PreparedWallpaper = { ok: false, displayUrl: "", objectUrl: "", luminance: null };
 
 export async function prepareWallpaper(
   url: string,
@@ -14,13 +17,14 @@ export async function prepareWallpaper(
 ): Promise<PreparedWallpaper> {
   try {
     const bytes = await readImageBytes(url, readLocal);
-    if (!bytes) return { displayUrl: url, objectUrl: "", luminance: null };
+    if (!bytes || bytes.byteLength < 24) return FAILED;
 
     const bitmap = await createImageBitmap(new Blob([bytes]));
     try {
       const luminance = averageLuminance(bitmap);
       if (bitmap.width <= MAX_WIDTH) {
-        return { displayUrl: url, objectUrl: "", luminance };
+        const mime = sniffMime(bytes) ?? "image/jpeg";
+        return { ok: true, displayUrl: bytesToDataUrl(bytes, mime), objectUrl: "", luminance };
       }
       const scale = MAX_WIDTH / bitmap.width;
       const width = MAX_WIDTH;
@@ -29,18 +33,17 @@ export async function prepareWallpaper(
       canvas.width = width;
       canvas.height = height;
       const ctx = canvas.getContext("2d");
-      if (!ctx) return { displayUrl: url, objectUrl: "", luminance };
+      if (!ctx) return FAILED;
       ctx.drawImage(bitmap, 0, 0, width, height);
       const blob = await canvasToBlob(canvas);
-      if (!blob) return { displayUrl: url, objectUrl: "", luminance };
-      const objectUrl = URL.createObjectURL(blob);
-      return { displayUrl: objectUrl, objectUrl, luminance };
+      if (!blob) return FAILED;
+      const scaled = await blob.arrayBuffer();
+      return { ok: true, displayUrl: bytesToDataUrl(scaled, "image/jpeg"), objectUrl: "", luminance };
     } finally {
       bitmap.close();
     }
   } catch {
-    // Keep the original address so the backdrop can still load even if downsampling fails.
-    return { displayUrl: url, objectUrl: "", luminance: null };
+    return FAILED;
   }
 }
 
@@ -92,4 +95,28 @@ function canvasToBlob(canvas: HTMLCanvasElement): Promise<Blob | null> {
   return new Promise((resolve) => {
     canvas.toBlob((blob) => resolve(blob), "image/jpeg", 0.86);
   });
+}
+
+function sniffMime(bytes: ArrayBuffer): string | null {
+  const view = new Uint8Array(bytes);
+  if (view[0] === 0xff && view[1] === 0xd8 && view[2] === 0xff) return "image/jpeg";
+  if (view[0] === 0x89 && view[1] === 0x50 && view[2] === 0x4e && view[3] === 0x47) return "image/png";
+  if (view[0] === 0x47 && view[1] === 0x49 && view[2] === 0x46) return "image/gif";
+  if (
+    view[0] === 0x52 && view[1] === 0x49 && view[2] === 0x46 && view[3] === 0x46 &&
+    view[8] === 0x57 && view[9] === 0x45 && view[10] === 0x42 && view[11] === 0x50
+  ) {
+    return "image/webp";
+  }
+  return null;
+}
+
+function bytesToDataUrl(bytes: ArrayBuffer, mime: string): string {
+  const bin = new Uint8Array(bytes);
+  let binary = "";
+  const chunk = 0x8000;
+  for (let i = 0; i < bin.length; i += chunk) {
+    binary += String.fromCharCode(...bin.subarray(i, i + chunk));
+  }
+  return `data:${mime};base64,${btoa(binary)}`;
 }
