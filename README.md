@@ -8,7 +8,7 @@ A glass theme plugin for Obsidian on macOS — a backdrop fills the window,
 and sidebars, notes, the command palette and menus become glass panels
 with real refraction along their edges.
 
-![version](https://img.shields.io/badge/version-0.1.13-blue)
+![version](https://img.shields.io/badge/version-0.1.14-blue)
 ![platform](https://img.shields.io/badge/platform-macOS-lightgrey)
 ![obsidian](https://img.shields.io/badge/Obsidian-%E2%89%A51.13.0-purple)
 ![license](https://img.shields.io/badge/license-MIT-green)
@@ -22,6 +22,8 @@ with real refraction along their edges.
 > 💡 Note text itself is never refracted. While scrolling and typing, words stay crisp — the glass is for your eyes, not a distraction for your text.
 
 ---
+
+[What changed in 0.1.14](CHANGELOG.md)
 
 ## 💎 Why Rim Glass?
 

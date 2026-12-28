@@ -69,8 +69,18 @@ export function fillDisplacementMap(
   const data = new Uint8ClampedArray(w * h * 4);
   const rim = Math.max(1, Math.min(bevel, Math.min(w, h) / 2));
 
+  // Outside the corner and bevel bands the entire interior is neutral.
+  // Read the packed pixel in native byte order.
+  const pixels = new Uint32Array(data.buffer);
+  data.set([NEUTRAL, NEUTRAL, 0, 255]);
+  pixels.fill(pixels[0]!);
+  const band = Math.ceil(Math.max(radius, rim));
+
   for (let y = 0; y < h; y++) {
     for (let x = 0; x < w; x++) {
+      if (x === band && y >= band && y < h - band && band < w - band) {
+        x = w - band;
+      }
       const sx = x + 0.5;
       const sy = y + 0.5;
       const inset = -roundedRectSdf(sx, sy, w, h, radius);

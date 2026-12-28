@@ -56,13 +56,26 @@ export class GlassEngine {
   setOptics(optics: GlassOptics, refract: boolean): void {
     this.optics = optics;
     this.refract = refract;
-    this.cache.clear();
-    for (const el of this.lenses.keys()) this.refresh(el, true);
+    for (const [el, record] of this.lenses) {
+      record.key = "";
+      this.refresh(el);
+    }
+  }
+
+  sync(found: Set<HTMLElement>): void {
+    // Removed popups are no longer discoverable by querying the document.
+    for (const el of this.lenses.keys()) {
+      if (!found.has(el)) this.detach(el);
+    }
+    this.doc.querySelectorAll<HTMLElement>(".rim-glass-frost").forEach((el) => {
+      if (!found.has(el)) this.detach(el);
+    });
+    for (const el of found) this.attach(el);
   }
 
   attach(el: HTMLElement): void {
     if (this.lenses.has(el)) {
-      this.refresh(el, false);
+      this.refresh(el);
       return;
     }
     if (this.lenses.size >= MAX_LENSES) {
@@ -140,9 +153,10 @@ export class GlassEngine {
     observer.observe(el);
 
     this.lenses.set(el, { id, filter, image, maps, observer, resizeTimer: 0, key: "" });
+    el.classList.remove("rim-glass-frost");
     el.classList.add("rim-glass-lens");
     el.dataset.rimGlass = id;
-    this.refresh(el, true);
+    this.refresh(el);
   }
 
   detach(el: HTMLElement): void {
@@ -173,11 +187,11 @@ export class GlassEngine {
     win.clearTimeout(record.resizeTimer);
     record.resizeTimer = win.setTimeout(() => {
       record.resizeTimer = 0;
-      this.refresh(el, false);
+      this.refresh(el);
     }, RESIZE_DEBOUNCE_MS);
   }
 
-  private refresh(el: HTMLElement, force: boolean): void {
+  private refresh(el: HTMLElement): void {
     const record = this.lenses.get(el);
     if (!record) return;
 
@@ -190,15 +204,18 @@ export class GlassEngine {
     const bevel = Math.max(6, Math.min(this.optics.bevel, Math.min(width, height) / 2));
     const key = `${width}x${height}x${radius.toFixed(1)}x${bevel.toFixed(1)}`;
 
-    if (force || record.key !== key) {
-      let url = this.cache.get(key);
-      if (!url) {
-        url = mapToDataUrl(fillDisplacementMap(width, height, radius, bevel));
-        this.cache.set(key, url);
+    if (record.key === key) return;
+    let url = this.cache.get(key);
+    if (!url) {
+      url = mapToDataUrl(fillDisplacementMap(width, height, radius, bevel));
+      if (this.cache.size >= MAX_LENSES) {
+        const oldest = this.cache.keys().next().value;
+        if (oldest !== undefined) this.cache.delete(oldest);
       }
-      record.image.setAttribute("href", url);
-      record.key = key;
+      this.cache.set(key, url);
     }
+    record.image.setAttribute("href", url);
+    record.key = key;
 
     const base = displacementScale(this.optics.refraction);
     const spread = this.optics.dispersion * 0.18;

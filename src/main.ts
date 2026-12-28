@@ -605,11 +605,8 @@ export default class RimGlassPlugin extends Plugin {
       if (el.closest(".markdown-source-view, .markdown-preview-view, .cm-editor")) return;
       if (el.matches(CHROME_SELECTOR) && el.parentElement?.closest(CHROME_SELECTOR)) return;
       found.add(el);
-      engine.attach(el);
     });
-    doc.querySelectorAll<HTMLElement>(".rim-glass-lens, .rim-glass-frost").forEach((el) => {
-      if (!found.has(el)) engine.detach(el);
-    });
+    engine.sync(found);
   }
 
   private teardown(): void {
@@ -696,7 +693,7 @@ function asRecord(value: unknown): Record<string, unknown> | null {
 
 function mutationNeedsScan(record: MutationRecord): boolean {
   const target = record.target.instanceOf(Element) ? record.target : record.target.parentElement;
-  if (target?.closest(".cm-editor, .markdown-source-view, .markdown-preview-view, .markdown-reading-view")) {
+  if (target?.closest(".rim-glass-defs, .cm-editor, .markdown-source-view, .markdown-preview-view, .markdown-reading-view")) {
     return false;
   }
   return true;
